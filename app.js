@@ -36,9 +36,8 @@ async function loadProjects() {
     <div class="project-row">
       <div class="project-avatar">R</div>
       <div class="project-info"><b>${escapeHtml(p.name)}</b><small>Place ID: ${p.place_id || "미등록"} · ${p.connection_status === "connected" ? "연결됨" : "연결 대기"}</small></div>
-      <div class="project-actions"><button class="quiet-btn" data-script="${p.id}">스크립트 발급</button><button class="quiet-btn" data-rotate="${p.id}">키 재발급</button></div>
+      <div class="project-actions"><button class="quiet-btn" data-rotate="${p.id}">연결 키 재발급</button></div>
     </div>`).join("");
-  list.querySelectorAll("[data-script]").forEach(btn => btn.addEventListener("click", () => rotateAndShow(btn.dataset.script)));
   list.querySelectorAll("[data-rotate]").forEach(btn => btn.addEventListener("click", () => rotateAndShow(btn.dataset.rotate)));
 }
 async function rotateAndShow(projectId) {
