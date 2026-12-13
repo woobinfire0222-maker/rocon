@@ -182,6 +182,40 @@ end)
 print("[ROCON] Connector started for project ${projectId}")
 `}
 function showKey(key){issuedKey=key;$("apiKeyValue").textContent=key;$("scriptValue").textContent=connectorScript(selectedProject.id);$("issuedKeyPanel").hidden=false}
+$("openDeleteProject").addEventListener("click",()=>{
+  if(!selectedProject)return;
+  $("deleteProjectSummary").textContent=selectedProject.name+" · "+(selectedProject.place_id?"Place ID "+selectedProject.place_id:"Place ID 미등록");
+  $("deleteProjectName").value="";
+  $("confirmDeleteProject").disabled=true;
+  notice("deleteProjectMessage","");
+  $("deleteProjectModal").hidden=false;
+  $("deleteProjectName").focus();
+});
+function closeDeleteModal(){ $("deleteProjectModal").hidden=true; }
+$("closeDeleteProject").addEventListener("click",closeDeleteModal);
+$("cancelDeleteProject").addEventListener("click",closeDeleteModal);
+$("deleteProjectModal").addEventListener("click",e=>{if(e.target===$("deleteProjectModal"))closeDeleteModal()});
+$("deleteProjectName").addEventListener("input",()=>{
+  $("confirmDeleteProject").disabled=$("deleteProjectName").value!== (selectedProject?.name||"");
+});
+$("confirmDeleteProject").addEventListener("click",async()=>{
+  if(!selectedProject||$("deleteProjectName").value!==selectedProject.name)return;
+  const button=$("confirmDeleteProject");
+  button.disabled=true;button.textContent="삭제 중...";
+  notice("deleteProjectMessage","프로젝트와 연결 데이터를 삭제하고 있습니다.");
+  try{
+    await api("delete_project",{project_id:selectedProject.id,confirm_name:$("deleteProjectName").value});
+    closeDeleteModal();
+    selectedProject=null;issuedKey="";settings={};
+    $("issuedKeyPanel").hidden=true;
+    await loadProjects();
+    nav("overview");
+    notice("projectMessage","프로젝트가 삭제되었습니다.");
+  }catch(e){
+    notice("deleteProjectMessage",e.message,"error");
+    button.disabled=false;
+  }finally{button.textContent="영구 삭제";}
+});
 $("issueKey").addEventListener("click",async()=>{if(!selectedProject){notice("keyMessage","먼저 게임을 등록하세요.","error");return}const b=$("issueKey");b.disabled=true;notice("keyMessage","키 발급 중...");try{const r=await api("rotate_key",{project_id:selectedProject.id});showKey(r.api_key);notice("keyMessage","새 키가 발급되었습니다. 이전 키는 폐기되었습니다.","success")}catch(e){notice("keyMessage",e.message,"error")}finally{b.disabled=false}});
 $("copyKey").addEventListener("click",async()=>{if(issuedKey){await navigator.clipboard.writeText(issuedKey);$("copyKey").textContent="복사 완료"}});
 $("copyScript").addEventListener("click",async()=>{await navigator.clipboard.writeText($("scriptValue").textContent);$("copyScript").textContent="복사 완료"});
