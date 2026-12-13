@@ -2,36 +2,70 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0f">
-<meta name="description" content="ROCON — Roblox 게임 운영을 웹에서 설정하고 게임에서 실행하세요.">
-<title>ROCON — 게임 운영 도구</title><link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<title>ROCON — Game Operations</title><link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="./style.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#"><span class="brand-mark">r</span><span>rocon</span></a><nav><a href="#features">기능</a><a href="#how">연결 방법</a><a href="#console">콘솔</a></nav><a class="nav-cta" href="#console">콘솔 열기 <span>↗</span></a></header>
-<main>
-<section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span> ROBLOX OPERATIONS TOOLKIT</div><h1>게임 운영,<br><span>손이 덜 가도록.</span></h1><p class="hero-desc">채팅 규칙부터 플레이어 관리까지.<br>설정은 웹에서, 실행은 게임 안에서.</p><div class="hero-actions"><a class="primary-btn" href="#console">내 게임 연결하기 <span>→</span></a><a class="text-link" href="#features">기능 보기</a></div><div class="hero-footnote"><span class="footnote-mark">↳</span> 스크립트를 직접 작성할 필요 없이, 연결 스크립트 한 번으로 시작</div></div>
-<div class="hero-art"><div class="art-topline"><span>LIVE WORKSPACE</span><span>ROCON / 001</span></div><div class="art-window"><div class="art-sidebar"><div class="sidebar-dot active"></div><div class="sidebar-dot"></div><div class="sidebar-dot"></div><div class="sidebar-dot"></div></div><div class="art-main"><div class="art-main-head"><div><small>PROJECT OVERVIEW</small><b>My Roblox Game</b></div><span class="connection-state"><i></i> 연결 대기</span></div><div class="art-rule"></div><div class="art-metrics"><div><small>게임 연결</small><b>01</b><span>프로젝트</span></div><div><small>운영 규칙</small><b>—</b><span>직접 설정</span></div></div><div class="art-setting"><div class="setting-symbol">⌁</div><div><b>계정 인증</b><small>필요할 때만 활성화</small></div><span class="setting-off">OFF</span></div><div class="art-setting"><div class="setting-symbol blue-symbol">≋</div><div><b>채팅 관리</b><small>프로젝트별 규칙 적용</small></div><span class="setting-arrow">↗</span></div></div></div><div class="art-caption"><span>01</span> WEB CONFIGURATION <i></i> GAME EXECUTION</div></div></section>
-<div class="principle-strip"><span>웹에서 설정한다</span><b>→</b><span>게임에서 실행한다</span><b>→</b><span>운영을 이어간다</span></div>
-<section class="section" id="features"><div class="section-heading"><div class="eyebrow">TOOLS FOR YOUR GAME</div><h2>필요한 운영 도구만<br>골라서 사용하세요.</h2><p>모든 기능이 처음부터 켜져 있지는 않습니다. 프로젝트 설정에서 직접 활성화할 수 있습니다.</p></div><div class="feature-list">
-<article class="feature-row"><span class="feature-index">01</span><div class="feature-symbol">≋</div><div class="feature-copy"><h3>채팅 관리</h3><p>금칙어, 반복 채팅, 도배 규칙을 설정하고 게임 서버에서 감지하도록 구성합니다.</p><div class="feature-tags"><span>금칙어</span><span>도배 감지</span><span>경고 누적</span></div></div><span class="feature-arrow">↗</span></article>
-<article class="feature-row"><span class="feature-index">02</span><div class="feature-symbol">⌁</div><div class="feature-copy"><h3>계정 인증</h3><p>게임 계정과 ROCON 계정을 연결하는 선택 기능입니다. 기본값은 꺼져 있으며 필요할 때만 켤 수 있습니다.</p><div class="feature-tags"><span>선택 활성화</span><span>일회용 코드</span></div></div><span class="feature-arrow">↗</span></article>
-<article class="feature-row"><span class="feature-index">03</span><div class="feature-symbol">⟲</div><div class="feature-copy"><h3>플레이어 제재</h3><p>경고와 이용 제한을 관리하고 플레이어별 운영 기록을 확인할 수 있도록 설계합니다.</p><div class="feature-tags"><span>경고</span><span>이용 제한</span><span>기록</span></div></div><span class="feature-arrow">↗</span></article>
-<article class="feature-row"><span class="feature-index">04</span><div class="feature-symbol">⌘</div><div class="feature-copy"><h3>프로젝트 설정</h3><p>게임마다 다른 운영 규칙을 웹에서 관리하고 연결된 서버에 전달합니다.</p><div class="feature-tags"><span>프로젝트별 설정</span><span>연결 키</span></div></div><span class="feature-arrow">↗</span></article>
-</div></section>
-<section class="connect-section" id="how"><div class="connect-intro"><div class="eyebrow">GETTING STARTED</div><h2>한 번 연결하면<br>준비는 끝.</h2><p>ROCON이 발급한 서버 스크립트를 설치하세요. 그다음부터는 웹 콘솔에서 기능을 설정하면 됩니다.</p></div><ol class="steps"><li><span>01</span><div><b>프로젝트 만들기</b><small>게임 이름과 Place ID를 등록합니다.</small></div></li><li><span>02</span><div><b>연결 스크립트 받기</b><small>프로젝트 전용 연결 키가 포함됩니다.</small></div></li><li><span>03</span><div><b>Roblox Studio에 설치</b><small>ServerScriptService에 붙여넣습니다.</small></div></li><li><span>04</span><div><b>웹에서 기능 켜기</b><small>필요한 기능만 선택해 적용합니다.</small></div></li></ol></section>
-<section class="console-section" id="console"><div class="console-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>ROCON 콘솔</h2><p>Discord 계정으로 로그인해 게임 프로젝트를 관리하세요.</p></div><span class="console-index">TEND GROUP / PRODUCT 04</span></div>
-<div class="console-shell"><div class="console-bar"><span class="console-bar-mark">r</span><span>WORKSPACE</span><span class="console-bar-right">SECURE CONNECTION</span></div><div class="console-content">
-<div id="signedOut" class="auth-panel"><div class="auth-mark">r</div><div class="auth-copy"><small>WELCOME TO ROCON</small><h3>콘솔에 로그인하세요.</h3><p>Discord 계정으로 로그인하고 프로젝트를 관리할 수 있습니다.</p></div><button id="discordLoginBtn" class="discord-login-btn" type="button"><span class="discord-mark">◉</span> Discord로 계속하기 <span>→</span></button><div id="loginMessage" class="form-message" aria-live="polite"></div></div>
-<div id="signedIn" class="dashboard" hidden><div class="dashboard-head"><div><span class="small-label">SIGNED IN AS</span><h3 id="userEmail">Discord 사용자</h3></div><button id="logoutBtn" class="quiet-btn">로그아웃</button></div>
-<form id="projectForm" class="project-form"><label>프로젝트 이름<input id="projectName" maxlength="60" placeholder="예: 메인 게임" required></label><label>Roblox Place ID <small>선택 입력</small><input id="placeId" inputmode="numeric" placeholder="예: 1234567890"></label><button class="primary-btn" type="submit">프로젝트 생성 <span>＋</span></button></form>
-<div id="projectMessage" class="form-message" aria-live="polite"></div><div class="project-list-head"><b>내 프로젝트</b><span id="projectCount">0개</span></div><div id="projectList" class="project-list"><div class="empty-state">아직 프로젝트가 없습니다. 위에서 첫 프로젝트를 만들어 보세요.</div></div>
-<section id="settingsPanel" class="settings-panel" hidden><div class="settings-head"><div><span class="small-label">PROJECT SETTINGS</span><h3 id="settingsProjectName">프로젝트 설정</h3></div><button id="closeSettings" class="quiet-btn">닫기</button></div>
-<div class="settings-option"><div class="option-copy"><b>게임 계정 인증</b><p>게임 접속 시 ROCON 계정 인증을 요구합니다. 기본값은 꺼짐입니다.</p><small>활성화하면 플레이어에게 게임 내 인증 코드가 표시됩니다.</small></div><label class="switch"><input id="authRequired" type="checkbox"><span></span></label></div>
-
-<div class="settings-footer"><span id="settingsMessage" class="form-message" aria-live="polite"></span><button id="saveSettings" class="primary-btn" type="button">설정 저장 <span>→</span></button></div></section>
-<div id="keyPanel" class="key-panel" hidden><div class="key-panel-head"><div><span class="small-label">SHOW ONCE</span><b>새 연결 키가 발급되었습니다.</b></div><button id="closeKey" class="icon-button" aria-label="닫기">×</button></div><p>키는 다시 표시되지 않습니다. Roblox 서버 Script에만 보관하세요.</p><div class="key-value"><code id="apiKeyValue"></code><button id="copyKey" class="quiet-btn">복사</button></div><button id="generateScript" class="secondary-btn">연결 스크립트 만들기</button><div id="scriptPanel" hidden><div class="script-head"><b>ServerScriptService / ROCON</b><button id="copyScript" class="quiet-btn">코드 복사</button></div><pre><code id="scriptValue"></code></pre><p class="script-help">HTTP Requests를 켜고 ServerScriptService에 일반 Script로 설치하세요. API 키가 포함된 스크립트는 공개하지 마세요.</p></div></div>
-</div></div></section>
-<section class="verify-section" id="verify" hidden><div class="verify-card"><div><div class="eyebrow">OPTIONAL ACCOUNT LINK</div><h2>게임 계정 인증</h2><p>게임에서 받은 8자리 코드를 입력하세요. 이 기능은 해당 프로젝트에서 인증을 켠 경우에만 사용됩니다.</p></div><form id="verifyForm"><label for="verifyCode">인증 코드</label><div class="verify-input-row"><input id="verifyCode" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="00000000" required><button class="primary-btn" type="submit">인증하기 <span>→</span></button></div><div id="verifyMessage" class="form-message" aria-live="polite"></div></form></div></section>
-</main><footer><a class="brand" href="#"><span class="brand-mark">r</span><span>rocon</span></a><span>Roblox game operations toolkit</span><span>© 2026 TEND GROUP</span></footer>
-<script type="module" src="./app.js"></script></body></html>
+<div id="authScreen" class="auth-screen">
+  <div class="auth-brand"><span class="brand-mark">r</span><span>rocon</span></div>
+  <div class="auth-box"><div class="auth-emblem">r</div><div class="eyebrow">ROBLOX OPERATIONS CONSOLE</div><h1>게임 운영을<br>한곳에서 관리하세요.</h1><p>게임에 연결 스크립트를 설치하고, 운영 설정은 ROCON 대시보드에서 관리하세요.</p>
+    <button id="discordLoginBtn" class="discord-btn"><span>◉</span> Discord로 로그인 <b>→</b></button><div id="loginMessage" class="notice"></div>
+    <small class="auth-note">Discord 로그인은 ROCON 웹 콘솔에만 사용됩니다.</small>
+  </div><div class="auth-bottom">TEND GROUP <span>·</span> ROBLOX GAME OPERATIONS</div>
+</div>
+<div id="appShell" class="app-shell" hidden>
+  <aside class="sidebar" id="sidebar">
+    <a class="side-brand" href="#"><span class="brand-mark">r</span><span>rocon</span><small>CONTROL PANEL</small></a>
+    <div class="side-section-label">WORKSPACE</div>
+    <button class="nav-item active" data-page="overview"><span class="nav-icon">⌂</span>대시보드</button>
+    <button class="nav-item" data-page="projects"><span class="nav-icon">▦</span>게임 프로젝트</button>
+    <div class="side-section-label">GAME MANAGEMENT</div>
+    <button class="nav-item" data-page="chat"><span class="nav-icon">≋</span>채팅 관리</button>
+    <button class="nav-item" data-page="players"><span class="nav-icon">♙</span>플레이어 관리</button>
+    <button class="nav-item" data-page="verification"><span class="nav-icon">⌁</span>계정 인증</button>
+    <div class="side-section-label">SYSTEM</div>
+    <button class="nav-item" data-page="connection"><span class="nav-icon">⌘</span>게임 연결 / API 키</button>
+    <div class="sidebar-bottom"><div class="sidebar-user"><div class="user-avatar" id="userAvatar">U</div><div class="user-details"><b id="userName">Discord 사용자</b><small>ROCON 계정</small></div><button id="logoutBtn" title="로그아웃">↗</button></div><div class="sidebar-version">ROCON <span>v0.1 BETA</span></div></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><button id="menuToggle" class="menu-toggle">☰</button><div class="breadcrumbs"><span>ROCON</span><i>/</i><b id="pageBreadcrumb">대시보드</b></div><div class="topbar-right"><span class="top-status"><i></i> SYSTEM ONLINE</span><div class="top-avatar" id="topAvatar">U</div></div></header>
+    <div class="workspace">
+      <section class="page active" id="page-overview">
+        <div class="page-heading"><div><div class="eyebrow">WORKSPACE OVERVIEW</div><h1>대시보드</h1><p>게임 프로젝트와 운영 상태를 한눈에 확인하세요.</p></div><button class="button-primary" data-goto="projects">프로젝트 추가 <span>＋</span></button></div>
+        <div class="welcome-line"><div><span class="small-label">WELCOME BACK</span><h2 id="welcomeName">안녕하세요.</h2><p>ROCON에서 게임 운영을 시작해 보세요.</p></div><div class="welcome-mark">r</div></div>
+        <div class="stat-grid"><div class="stat-card"><span>전체 프로젝트</span><b id="statProjects">0</b><small>등록된 게임</small></div><div class="stat-card"><span>연결된 게임</span><b id="statConnected">0</b><small>ROCON Connector</small></div><div class="stat-card"><span>활성 운영 설정</span><b id="statFeatures">0</b><small>켜져 있는 기능</small></div></div>
+        <div class="content-grid"><div class="panel project-panel"><div class="panel-heading"><div><h3>게임 프로젝트</h3><p>최근 등록한 프로젝트</p></div><button class="text-button" data-goto="projects">전체 보기 →</button></div><div id="overviewProjects" class="overview-projects"><div class="empty-state">아직 등록된 프로젝트가 없습니다.</div></div></div><div class="panel quick-panel"><div class="panel-heading"><div><h3>빠른 시작</h3><p>ROCON 연결은 간단합니다.</p></div></div><div class="quick-step"><span>01</span><div><b>프로젝트 생성</b><small>관리할 Roblox 게임을 등록하세요.</small></div></div><div class="quick-step"><span>02</span><div><b>API 키 발급</b><small>프로젝트 전용 키를 생성하세요.</small></div></div><div class="quick-step"><span>03</span><div><b>게임에 연결</b><small>Roblox Studio 서버 스크립트에 키를 넣으세요.</small></div></div><div class="quick-step"><span>04</span><div><b>웹에서 설정</b><small>운영 기능은 대시보드에서 관리합니다.</small></div></div></div></div>
+      </section>
+      <section class="page" id="page-projects">
+        <div class="page-heading"><div><div class="eyebrow">YOUR GAMES</div><h1>게임 프로젝트</h1><p>ROCON으로 관리할 Roblox 게임을 등록하세요.</p></div></div>
+        <div class="panel create-panel"><div class="panel-heading"><div><h3>새 프로젝트 만들기</h3><p>게임을 등록하면 전용 API 키가 발급됩니다.</p></div><span class="panel-step">NEW PROJECT</span></div><form id="projectForm" class="project-form"><label>프로젝트 이름<input id="projectName" maxlength="60" placeholder="예: 메인 게임" required></label><label>Roblox Place ID <small>선택 사항</small><input id="placeId" inputmode="numeric" placeholder="예: 1234567890"></label><button type="submit" class="button-primary">프로젝트 생성 <span>＋</span></button></form><div id="projectMessage" class="notice"></div></div>
+        <div class="section-title"><h3>내 프로젝트</h3><span id="projectCount">0개</span></div><div id="projectList" class="project-list"><div class="empty-state">불러오는 중...</div></div>
+      </section>
+      <section class="page" id="page-chat">
+        <div class="page-heading"><div><div class="eyebrow">MODERATION</div><h1>채팅 관리</h1><p>채팅 운영 규칙을 설정하고 연결된 게임에 적용하세요.</p></div><span class="selected-project-label" id="chatProjectLabel">프로젝트 선택 필요</span></div>
+        <div class="page-tabs"><button class="tab active" data-chat-tab="filters">채팅 규칙</button><button class="tab" data-chat-tab="spam">도배 방지</button></div>
+        <div class="panel setting-panel" id="chatFilters"><div class="setting-row"><div><b>채팅 관리 활성화</b><p>이 프로젝트에서 채팅 관리 설정을 사용합니다.</p></div><label class="toggle"><input id="chatEnabled" type="checkbox"><span></span></label></div><div class="field-block"><label for="forbiddenWords">금칙어 목록</label><p>금칙어를 쉼표 또는 줄바꿈으로 구분해 입력하세요. 최대 50개.</p><textarea id="forbiddenWords" rows="5" placeholder="금칙어를 입력하세요."></textarea></div><div class="field-block"><label for="chatAction">규칙 위반 시 처리</label><select id="chatAction"><option value="warn">경고</option><option value="kick">게임에서 내보내기</option></select></div><div class="panel-footer"><span id="chatMessage" class="notice"></span><button class="button-primary" id="saveChat">설정 저장</button></div></div>
+        <div class="panel setting-panel" id="chatSpam" hidden><div class="setting-row"><div><b>반복 채팅 감지</b><p>짧은 시간에 같은 메시지를 반복하는 상황을 감지합니다.</p></div><label class="toggle"><input id="spamEnabled" type="checkbox"><span></span></label></div><div class="field-row"><div class="field-block"><label for="spamCount">허용 반복 횟수</label><input id="spamCount" type="number" min="2" max="10" value="4"></div><div class="field-block"><label for="spamWindow">감지 시간 (초)</label><input id="spamWindow" type="number" min="2" max="60" value="8"></div></div><div class="field-block"><label for="spamAction">감지 시 처리</label><select id="spamAction"><option value="warn">경고</option><option value="kick">게임에서 내보내기</option></select></div><div class="panel-footer"><span id="spamMessage" class="notice"></span><button class="button-primary" id="saveSpam">설정 저장</button></div></div>
+      </section>
+      <section class="page" id="page-players">
+        <div class="page-heading"><div><div class="eyebrow">PLAYER OPERATIONS</div><h1>플레이어 관리</h1><p>프로젝트의 플레이어 관리 기능을 설정합니다.</p></div></div>
+        <div class="panel setting-panel"><div class="setting-row"><div><b>경고 누적 제재</b><p>운영 규칙에 따라 경고가 누적된 플레이어를 제한하도록 설정합니다.</p></div><label class="toggle"><input id="warningsEnabled" type="checkbox"><span></span></label></div><div class="field-block"><label for="warningLimit">제재 기준 경고 횟수</label><input id="warningLimit" type="number" min="2" max="20" value="3"></div><div class="field-block"><label for="warningAction">기준 도달 시 처리</label><select id="warningAction"><option value="kick">게임에서 내보내기</option><option value="tempban">일시 이용 제한</option></select></div><div class="panel-footer"><span id="playersMessage" class="notice"></span><button class="button-primary" id="savePlayers">설정 저장</button></div></div>
+        <div class="info-note"><b>플레이어 기록</b><p>경고 내역과 제재 기록을 확인하는 기능은 다음 단계에서 연결할 예정입니다. 현재는 프로젝트별 제재 규칙을 저장합니다.</p></div>
+      </section>
+      <section class="page" id="page-verification">
+        <div class="page-heading"><div><div class="eyebrow">OPTIONAL FEATURE</div><h1>계정 인증</h1><p>필요한 게임에서만 ROCON 계정 인증을 활성화할 수 있습니다.</p></div></div>
+        <div class="panel setting-panel"><div class="setting-row"><div><b>게임 계정 인증</b><p>플레이어가 게임에 접속할 때 ROCON 계정 인증을 요구합니다.</p><small>기본값은 OFF입니다. 켜지 않으면 인증 코드 발급이나 입장 제한이 실행되지 않습니다.</small></div><label class="toggle"><input id="authRequired" type="checkbox"><span></span></label></div><div class="field-block"><label for="authTtl">인증 코드 유효 시간</label><select id="authTtl"><option value="180">3분</option><option value="300">5분</option><option value="600">10분</option></select></div><div class="panel-footer"><span id="verificationMessage" class="notice"></span><button class="button-primary" id="saveVerification">설정 저장</button></div></div>
+      </section>
+      <section class="page" id="page-connection">
+        <div class="page-heading"><div><div class="eyebrow">CONNECTOR & API</div><h1>게임 연결 / API 키</h1><p>프로젝트 전용 API 키를 발급하고 Roblox 게임에 연결하세요.</p></div></div>
+        <div class="panel connection-panel"><div class="panel-heading"><div><h3>현재 프로젝트</h3><p>연결 키를 발급할 프로젝트를 선택하세요.</p></div></div><select id="connectionProject" class="wide-select"><option value="">프로젝트를 선택하세요</option></select><div class="connection-status-row"><span>연결 상태</span><b id="connectionStatus"><i></i> 프로젝트 선택 필요</b></div><div class="panel-footer"><span id="keyMessage" class="notice"></span><button class="button-primary" id="issueKey">API 키 발급 / 재발급</button></div></div>
+        <div id="issuedKeyPanel" class="panel key-panel" hidden><div class="key-alert"><div><span class="small-label">NEW API KEY</span><h3>API 키가 발급되었습니다.</h3><p>키는 지금 한 번만 표시됩니다. 안전한 곳에 보관하세요.</p></div><span class="key-lock">⌑</span></div><div class="key-value"><code id="apiKeyValue"></code><button id="copyKey" class="button-secondary">복사</button></div><div class="connector-instructions"><h4>Roblox Studio에 연결하기</h4><ol><li>아래 연결 스크립트를 복사합니다.</li><li>Roblox Studio의 <b>ServerScriptService</b>에 Script를 추가합니다.</li><li>스크립트의 <code>API_KEY</code> 값에 발급받은 키를 붙여넣습니다.</li><li>Game Settings에서 HTTP Requests를 활성화하고 게임을 실행합니다.</li></ol><div class="script-toolbar"><b>ROCON Connector</b><button id="copyScript" class="button-secondary">연결 스크립트 복사</button></div><pre><code id="scriptValue"></code></pre></div></div>
+        <div class="info-note"><b>보안 안내</b><p>API 키는 서버 Script에만 넣으세요. LocalScript, ReplicatedStorage, 공개 저장소에는 넣지 마세요. 키를 재발급하면 이전 키는 즉시 사용할 수 없게 됩니다.</p></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script type="module" src="./app.js"></script>
+</body></html>
