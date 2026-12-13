@@ -4,7 +4,7 @@ Roblox 게임 운영 관리 플랫폼 — TEND GROUP
 
 ## 현재 구현
 - ROCON 소개 페이지
-- Supabase Auth 이메일 매직 링크 로그인
+- Supabase Auth Discord OAuth 로그인 UI (Discord OAuth 자격 증명 등록 필요)
 - 프로젝트 생성 및 목록 조회
 - 프로젝트별 API 키 발급 / 재발급 (원문은 발급 시 1회 표시)
 - Roblox ServerScriptService용 Connector 코드 생성
