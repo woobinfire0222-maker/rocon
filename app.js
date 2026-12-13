@@ -22,7 +22,10 @@ function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, c =>
 function showSignedIn(user) {
   $("signedOut").hidden = !!user;
   $("signedIn").hidden = !user;
-  if (user) $("userEmail").textContent = user.email || "내 프로젝트";
+  if (user) {
+    const meta = user.user_metadata || {};
+    $("userEmail").textContent = meta.global_name || meta.full_name || meta.name || meta.user_name || "Discord 사용자";
+  }
 }
 async function loadProjects() {
   const data = await api("list_projects");
@@ -185,15 +188,23 @@ print("[ROCON] Connector started for project " .. PROJECT_ID)
 `;
 }
 
-$("loginForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const email = $("emailInput").value.trim();
-  message($("loginMessage"), "로그인 링크를 보내는 중...");
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+$("discordLoginBtn").addEventListener("click", async () => {
+  const button = $("discordLoginBtn");
+  button.disabled = true;
+  button.textContent = "Discord 연결 중...";
+  message($("loginMessage"), "Discord 로그인 페이지로 이동합니다.");
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "discord",
+    options: {
+      redirectTo: window.location.origin + window.location.pathname,
+      scopes: "identify email"
+    }
   });
-  message($("loginMessage"), error ? error.message : "이메일을 확인해 주세요. 로그인 링크를 보냈습니다.", error ? "error" : "success");
+  if (error) {
+    message($("loginMessage"), "Discord 로그인을 시작하지 못했습니다: " + error.message, "error");
+    button.disabled = false;
+    button.innerHTML = '<span class="discord-mark">◉</span> Discord로 로그인 <span>→</span>';
+  }
 });
 $("logoutBtn").addEventListener("click", async () => { await supabase.auth.signOut(); });
 $("projectForm").addEventListener("submit", async (event) => {
