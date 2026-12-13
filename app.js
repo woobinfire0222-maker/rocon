@@ -131,7 +131,7 @@ local function showVerification(player, code, ttl)
     timer.Position = UDim2.fromOffset(20, 168)
     timer.Size = UDim2.new(1, -40, 0, 25)
     timer.Font = Enum.Font.Gotham
-    timer.Text = "rocon.tendsite.shop 에서 인증 · " .. tostring(ttl) .. "초 남음"
+    timer.Text = "woobinfire0222-maker.github.io/rocon/#verify 에서 인증 · " .. tostring(ttl) .. "초 남음"
     timer.TextColor3 = Color3.fromRGB(137, 151, 170)
     timer.TextSize = 10
     timer.Parent = frame
