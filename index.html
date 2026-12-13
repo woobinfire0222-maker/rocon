@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101318">
+  <meta name="description" content="ROCON은 Roblox 게임의 인증과 운영 자동화를 웹에서 관리하는 플랫폼입니다.">
+  <title>ROCON — Roblox 운영 관리 플랫폼</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">R</span><span>ROCON</span></a>
+    <nav><a href="#features">기능</a><a href="#how">연결 방법</a><a href="#console">내 프로젝트</a></nav>
+    <a class="nav-cta" href="#console">시작하기 <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> ROBLOX GAME MANAGEMENT</div>
+        <h1>게임 운영을<br><em>더 간단하게.</em></h1>
+        <p class="hero-desc">인증, 플레이어 관리, 자동 제재까지.<br>Roblox 게임 운영에 필요한 기능을 웹에서 설정하세요.</p>
+        <div class="hero-actions"><a class="primary-btn" href="#console">ROCON 시작하기 <span>→</span></a><a class="text-btn" href="#features">기능 살펴보기</a></div>
+        <div class="hero-note"><span class="note-icon">✓</span> Roblox Studio에는 연결 스크립트 한 번만 설치</div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div>
+        <div class="visual-core"><div class="core-symbol">R</div><div class="core-label">ROCON<br><small>CONTROL CENTER</small></div></div>
+        <div class="float-card card-top"><span class="mini-icon blue">⌁</span><div><b>실시간 연결</b><small>Game server connected</small></div><span class="status-pill">LIVE</span></div>
+        <div class="float-card card-bottom"><span class="mini-icon green">✓</span><div><b>인증 시스템</b><small>Player verification ready</small></div></div>
+        <div class="visual-spark spark-a"></div><div class="visual-spark spark-b"></div>
+      </div>
+    </section>
+
+    <section class="stats-strip">
+      <div><b>01</b><span>웹에서 설정</span></div><i></i><div><b>02</b><span>게임과 연결</span></div><i></i><div><b>03</b><span>자동으로 실행</span></div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-heading"><div class="eyebrow">WHAT YOU CAN DO</div><h2>운영에 필요한 기능을<br>한곳에서 관리하세요.</h2><p>복잡한 코드를 직접 작성하지 않아도 됩니다. ROCON에서 설정하고 게임에 적용하세요.</p></div>
+      <div class="feature-grid">
+        <article class="feature-card feature-large"><div class="feature-icon blue">⌘</div><div class="feature-number">01 / PLAYER SAFETY</div><h3>자동 채팅 관리</h3><p>금칙어, 반복 채팅, 도배 등 운영 규칙을 설정하고 위반 상황에 맞춰 대응하도록 구성할 수 있습니다.</p><div class="feature-tags"><span>금칙어</span><span>도배 감지</span><span>경고 누적</span></div><div class="feature-lines"><i></i><i></i><i></i></div></article>
+        <article class="feature-card"><div class="feature-icon green">✓</div><div class="feature-number">02 / ACCOUNT</div><h3>계정 인증</h3><p>게임에서 발급한 일회용 코드를 웹사이트에 입력해 플레이어 계정을 인증합니다.</p><div class="feature-tags"><span>8자리 코드</span><span>만료 시간</span></div></article>
+        <article class="feature-card"><div class="feature-icon orange">⌖</div><div class="feature-number">03 / MODERATION</div><h3>플레이어 제재</h3><p>경고와 이용 제한을 관리하고 플레이어별 운영 기록을 확인하는 기능을 제공합니다.</p><div class="feature-tags"><span>경고</span><span>밴 기록</span><span>이력 조회</span></div></article>
+        <article class="feature-card"><div class="feature-icon violet">⚙</div><div class="feature-number">04 / CONTROL</div><h3>웹 기반 설정</h3><p>프로젝트별 설정을 웹에서 관리하고 연결된 게임 서버에 전달하는 구조입니다.</p><div class="feature-tags"><span>프로젝트별 설정</span><span>API 연결</span></div></article>
+      </div>
+    </section>
+
+    <section class="connect-section" id="how">
+      <div class="connect-copy"><div class="eyebrow">SIMPLE INSTALLATION</div><h2>한 번 연결하고,<br>웹에서 관리하세요.</h2><p>프로젝트를 만들고 연결 스크립트를 Roblox Studio에 설치하면 준비가 끝납니다. 이후 지원 기능은 ROCON 웹에서 설정합니다.</p><a href="#console" class="primary-btn">프로젝트 만들기 <span>→</span></a></div>
+      <div class="steps">
+        <div class="step"><span class="step-index">01</span><div><b>프로젝트 생성</b><small>게임 이름과 Place ID를 입력합니다.</small></div><span class="step-check">✓</span></div>
+        <div class="step"><span class="step-index">02</span><div><b>연결 스크립트 발급</b><small>프로젝트 전용 키가 포함된 스크립트를 생성합니다.</small></div><span class="step-check">✓</span></div>
+        <div class="step"><span class="step-index">03</span><div><b>ServerScriptService에 설치</b><small>서버 Script에 붙여넣고 HTTP 요청을 활성화합니다.</small></div><span class="step-check">✓</span></div>
+        <div class="step"><span class="step-index">04</span><div><b>웹에서 운영 설정</b><small>연결 상태를 확인하고 기능을 설정합니다.</small></div><span class="step-check">✓</span></div>
+      </div>
+    </section>
+
+    <section class="console-section" id="console">
+      <div class="section-heading console-heading"><div class="eyebrow">ROCON CONSOLE</div><h2>내 게임 연결하기</h2><p>이메일 로그인 후 프로젝트를 생성하고 연결 스크립트를 발급받으세요.</p></div>
+      <div class="console-shell">
+        <div class="console-top"><div class="console-dots"><i></i><i></i><i></i></div><span>ROCON / PROJECTS</span><span class="console-secure">SECURE SESSION</span></div>
+        <div class="console-content">
+          <div id="signedOut" class="auth-panel">
+            <div class="auth-symbol">R</div><h3>ROCON 계정으로 시작</h3><p>로그인 링크를 이메일로 보내드립니다.</p>
+            <form id="loginForm" class="inline-form"><input id="emailInput" type="email" placeholder="이메일 주소" autocomplete="email" required><button class="primary-btn" type="submit">로그인 링크 받기 <span>→</span></button></form>
+            <div id="loginMessage" class="form-message" aria-live="polite"></div>
+          </div>
+          <div id="signedIn" class="dashboard" hidden>
+            <div class="dashboard-head"><div><span class="small-label">SIGNED IN</span><h3 id="userEmail">내 프로젝트</h3></div><button id="logoutBtn" class="quiet-btn">로그아웃</button></div>
+            <form id="projectForm" class="project-form"><label>프로젝트 이름<input id="projectName" maxlength="60" placeholder="예: 내 첫 번째 게임" required></label><label>Roblox Place ID <small>(선택)</small><input id="placeId" inputmode="numeric" placeholder="예: 1234567890"></label><button class="primary-btn" type="submit">프로젝트 생성 <span>＋</span></button></form>
+            <div id="projectMessage" class="form-message" aria-live="polite"></div>
+            <div class="project-list-head"><b>프로젝트 목록</b><span id="projectCount">0개</span></div>
+            <div id="projectList" class="project-list"><div class="empty-state">아직 프로젝트가 없습니다. 첫 프로젝트를 만들어 보세요.</div></div>
+            <div id="keyPanel" class="key-panel" hidden>
+              <div class="key-panel-head"><div><span class="small-label">ONE-TIME DISPLAY</span><b>새 API 키가 발급되었습니다</b></div><button id="closeKey" class="icon-button" aria-label="닫기">×</button></div>
+              <p>이 키는 다시 표시되지 않습니다. 안전한 곳에 보관하고 Roblox 서버 Script에만 사용하세요.</p>
+              <div class="key-value"><code id="apiKeyValue"></code><button id="copyKey" class="quiet-btn">복사</button></div>
+              <button id="generateScript" class="secondary-btn">연결 스크립트 생성</button>
+              <div id="scriptPanel" hidden><div class="script-head"><b>ServerScriptService / ROCON</b><button id="copyScript" class="quiet-btn">코드 복사</button></div><pre><code id="scriptValue"></code></pre><p class="script-help">Roblox Studio에서 HTTP Requests를 활성화한 뒤, ServerScriptService에 일반 Script를 만들고 코드를 붙여넣으세요. API 키가 포함된 스크립트는 공개하지 마세요.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="verify-section" id="verify">
+      <div class="verify-card"><div class="verify-icon">⌁</div><div class="verify-copy"><div class="eyebrow">PLAYER VERIFICATION</div><h2>게임에서 받은<br>인증 코드 입력</h2><p>게임 화면에 표시된 8자리 코드를 입력하면 해당 게임의 인증이 완료됩니다.</p></div><form id="verifyForm"><label for="verifyCode">인증 코드</label><div class="verify-input-row"><input id="verifyCode" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="00000000" required><button class="primary-btn" type="submit">인증하기 <span>→</span></button></div><div id="verifyMessage" class="form-message" aria-live="polite"></div></form></div>
+    </section>
+  </main>
+
+  <footer><a class="brand" href="#"><span class="brand-mark">R</span><span>ROCON</span></a><span>Roblox Game Management Platform</span><span>© 2026 TEND GROUP</span></footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
