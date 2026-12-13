@@ -63,13 +63,11 @@ async function openSettings(projectId, projectName) {
   try {
     const result = await api("get_project_settings", { project_id: projectId });
     $("authRequired").checked = result.settings?.auth_required === true;
-    $("moderationEnabled").checked = result.settings?.moderation_enabled === true;
     message($("settingsMessage"), "변경한 뒤 설정 저장을 누르세요.");
   } catch (error) {
     message($("settingsMessage"), error.message, "error");
   } finally {
     $("authRequired").disabled = false;
-    $("moderationEnabled").disabled = false;
   }
 }
 async function rotateAndShow(projectId) {
@@ -265,8 +263,7 @@ $("saveSettings").addEventListener("click", async () => {
   try {
     await api("update_settings", {
       project_id: settingsProject,
-      auth_required: $("authRequired").checked,
-      moderation_enabled: $("moderationEnabled").checked
+      auth_required: $("authRequired").checked
     });
     message($("settingsMessage"), "설정을 저장했습니다.", "success");
   } catch (error) {
