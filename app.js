@@ -1,262 +1,194 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const SUPABASE_URL = "https://jdzkfwstfdhumxaahltu.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_iy5gzAfji-A37-jrTc2Blw_0vWMDumm";
-const API_URL = SUPABASE_URL + "/functions/v1/rocon-api";
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const $ = id => document.getElementById(id);
-let projects = [];
-let selectedProjectId = "";
-let selectedProject = null;
-let currentSettings = {};
-let issuedKey = "";
-let issuedProjectId = "";
-const pageNames = {overview:"대시보드",projects:"게임 프로젝트",chat:"채팅 관리",players:"플레이어 관리",verification:"계정 인증",connection:"게임 연결 / API 키"};
-
-async function api(action, payload = {}) {
-  const { data, error } = await supabase.functions.invoke("rocon-api", { body:{action,...payload} });
-  if (error) {
-    let detail = error.message || "요청에 실패했습니다.";
-    try { if (error.context?.json) { const body = await error.context.json(); detail = body.error || detail; } } catch {}
-    throw new Error(detail);
-  }
-  if (data?.error) throw new Error(data.error);
-  return data;
-}
-function notice(id, text, kind="") {
-  const el=$(id); if(!el) return;
-  el.textContent=text; el.className="notice "+kind;
-}
-function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function userLabel(user){
-  const m=user?.user_metadata||{};
-  return m.global_name||m.full_name||m.name||m.user_name||"Discord 사용자";
-}
-function setUser(user){
-  $("authScreen").hidden=!!user; $("appShell").hidden=!user;
-  if(user){
-    const label=userLabel(user), initial=label.trim().charAt(0).toUpperCase()||"U";
-    $("userName").textContent=label; $("welcomeName").textContent=label+"님, 안녕하세요.";
-    $("userAvatar").textContent=initial; $("topAvatar").textContent=initial;
-  }
-}
-function navigate(page){
-  if(!pageNames[page]) page="overview";
-  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));
-  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  $("pageBreadcrumb").textContent=pageNames[page];
-  $("sidebar").classList.remove("open");
-  history.replaceState(null,"","#"+page);
-}
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
-document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.goto)));
+const SUPABASE_URL="https://jdzkfwstfdhumxaahltu.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_iy5gzAfji-A37-jrTc2Blw_0vWMDumm";
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let projects=[],selectedProject=null,settings={},consoleData={online_players:[],players:[],events:[],pending_commands:0},issuedKey="";
+const names={overview:"대시보드",players:"플레이어",automation:"자동화 규칙",activity:"활동 기록",connect:"게임 연결"};
+async function api(action,payload={}){const {data,error}=await supabase.functions.invoke("rocon-api",{body:{action,...payload}});if(error){let msg=error.message||"요청에 실패했습니다.";try{const b=await error.context?.json?.();msg=b?.error||msg}catch{}throw new Error(msg)}if(data?.error)throw new Error(data.error);return data}
+function notice(id,msg,kind=""){const el=$(id);if(el){el.textContent=msg;el.className="notice "+kind}}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function userName(u){const m=u?.user_metadata||{};return m.global_name||m.full_name||m.name||m.user_name||"Discord 사용자"}
+function setUser(u){$("authScreen").hidden=!!u;$("appShell").hidden=!u;if(u){const n=userName(u),i=n.trim()[0]?.toUpperCase()||"U";$("userName").textContent=n;$("userAvatar").textContent=i;$("topAvatar").textContent=i}}
+function nav(page){if(!names[page])page="overview";document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.page===page));$("pageBreadcrumb").textContent=names[page];$("sidebar").classList.remove("open");history.replaceState(null,"","#"+page)}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>nav(b.dataset.page)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>nav(b.dataset.goto)));
 $("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-document.addEventListener("click",e=>{if(window.innerWidth<=700&&!$("sidebar").contains(e.target)&&!$("menuToggle").contains(e.target))$("sidebar").classList.remove("open");});
+document.addEventListener("click",e=>{if(innerWidth<=700&&!$("sidebar").contains(e.target)&&!$("menuToggle").contains(e.target))$("sidebar").classList.remove("open")});
+function projectOptions(){const opts='<option value="">프로젝트 선택</option>'+projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");$("globalProject").innerHTML=opts;$("connectionProject").innerHTML=opts;$("globalProject").value=selectedProject?.id||"";$("connectionProject").value=selectedProject?.id||"";["playersProjectName","automationProjectName","activityProjectName"].forEach(id=>$(id).textContent=selectedProject?.name||"프로젝트 선택 필요")}
+async function loadProjects(){const r=await api("list_projects");projects=r.projects||[];if(!selectedProject||!projects.some(p=>p.id===selectedProject.id))selectedProject=projects[0]||null;projectOptions();$("emptyWelcome").hidden=projects.length>0;$("overviewContent").hidden=!projects.length;if(selectedProject){await Promise.all([loadSettings(),loadConsole()])}else{settings={};consoleData={online_players:[],players:[],events:[],pending_commands:0};renderOverview();renderPlayers();renderEvents()}}
+async function loadSettings(){if(!selectedProject)return;const r=await api("get_project_settings",{project_id:selectedProject.id});settings=r.settings?.settings||{};$("moderationEnabled").checked=!!settings.moderation_enabled;$("forbiddenWords").value=(settings.forbidden_words||[]).join("\n");$("chatAction").value=settings.chat_action||"warn";$("chatWarningLimit").value=settings.chat_warning_limit||3;$("spamEnabled").checked=!!settings.spam_enabled;$("spamCount").value=settings.spam_count||4;$("spamWindow").value=settings.spam_window||8;$("warningsEnabled").checked=!!settings.warnings_enabled;$("warningLimit").value=settings.warning_limit||3;$("warningAction").value=settings.warning_action||"kick";renderOverview()}
+async function loadConsole(){if(!selectedProject)return;try{consoleData=await api("get_console_data",{project_id:selectedProject.id});renderOverview();renderPlayers();renderEvents()}catch(e){console.warn(e)}}
+function renderOverview(){if(!selectedProject)return;$("overviewSubtitle").textContent=selectedProject.name+" 운영 현황";$("statOnline").textContent=consoleData.online_players?.length||0;$("statPlayers").textContent=consoleData.players?.length||0;$("statEvents").textContent=(consoleData.events||[]).filter(e=>Date.now()-new Date(e.created_at).getTime()<86400000).length;$("statCommands").textContent=consoleData.pending_commands||0;const online=selectedProject.connection_status==="connected"&&Date.now()-new Date(selectedProject.last_connected_at||0).getTime()<90000;$("connectionSummary").innerHTML='<span class="status-dot '+(online?"online":"")+'"></span><b>'+(online?"게임 연결됨":"연결 대기")+'</b><small>'+(online?"게임 서버가 최근 신호를 보냈습니다.":"게임에 연결 스크립트를 설치하고 실행하세요.")+'</small>';$("enabledFeatureCount").textContent=[settings.moderation_enabled,settings.spam_enabled,settings.warnings_enabled].filter(Boolean).length+"개";$("recentEvents").innerHTML=eventMarkup((consoleData.events||[]).slice(0,6))}
+function eventMarkup(events){if(!events.length)return '<div class="empty-state">아직 게임 이벤트가 없습니다. 게임을 실행하면 접속 및 운영 기록이 여기에 표시됩니다.</div>';return events.map(e=>'<div class="event-row"><span class="event-marker '+esc(e.severity)+'"></span><div class="event-copy"><b>'+esc(e.message||e.event_type)+'</b><small>'+esc(e.username||"시스템")+(e.roblox_user_id?" · User ID "+esc(e.roblox_user_id):"")+'</small></div><span class="event-time">'+new Date(e.created_at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+'</span></div>').join("")}
+function renderEvents(){$("activityList").innerHTML=eventMarkup(consoleData.events||[])}
+function renderPlayers(){const online=new Set((consoleData.online_players||[]).map(p=>String(p.roblox_user_id)));const q=$("playerSearch").value.trim().toLowerCase();const list=(consoleData.players||[]).filter(p=>(p.username||"").toLowerCase().includes(q)||String(p.roblox_user_id).includes(q));$("playerCountLabel").textContent=list.length+"명";if(!selectedProject){$("playersBody").innerHTML='<tr><td colspan="5" class="empty-state">먼저 게임 프로젝트를 등록하세요.</td></tr>';return}if(!list.length){$("playersBody").innerHTML='<tr><td colspan="5" class="empty-state">플레이어 기록이 없습니다. 게임 서버에 접속자가 들어오면 자동으로 기록됩니다.</td></tr>';return}$("playersBody").innerHTML=list.map(p=>{const isOn=online.has(String(p.roblox_user_id));const ban=p.is_permanent_ban?"영구 밴":p.ban_until&&new Date(p.ban_until)>new Date()?"밴 적용 중":"";return '<tr><td><span class="player-name">'+esc(p.username||"Unknown")+'</span><small>User ID '+esc(p.roblox_user_id)+(ban?" · "+ban:"")+'</small></td><td><span class="'+(isOn?"online-tag":"offline-tag")+'">'+(isOn?"접속 중":"오프라인")+'</span></td><td>'+Number(p.warning_count||0)+'회</td><td>'+ (p.last_seen_at?new Date(p.last_seen_at).toLocaleString("ko-KR"):"기록 없음")+'</td><td><div class="action-buttons"><button class="button-secondary" data-action="warn" data-id="'+esc(p.roblox_user_id)+'" data-name="'+esc(p.username)+'">경고</button><button class="button-secondary" data-action="kick" data-id="'+esc(p.roblox_user_id)+'" data-name="'+esc(p.username)+'">킥</button><button class="button-secondary" data-action="ban" data-id="'+esc(p.roblox_user_id)+'" data-name="'+esc(p.username)+'">밴</button></div></td></tr>'}).join("");$("playersBody").querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>openAction(b.dataset.action,b.dataset.id,b.dataset.name)))}
+let actionTarget=null;function openAction(type,id,name){if(!selectedProject)return;actionTarget={type,id:Number(id),name};$("modalTitle").textContent=({warn:"플레이어 경고",kick:"플레이어 내보내기",ban:"플레이어 이용 제한"})[type];$("modalPlayer").textContent=(name||"Unknown")+" · Roblox User ID "+id;$("durationWrap").hidden=type!=="ban";$("actionReason").value="";$("actionMessage").textContent="";$("actionModal").hidden=false}
+function closeModal(){$("actionModal").hidden=true;actionTarget=null}
+$("closeModal").addEventListener("click",closeModal);$("cancelAction").addEventListener("click",closeModal);
+$("confirmAction").addEventListener("click",async()=>{if(!actionTarget||!selectedProject)return;const b=$("confirmAction");b.disabled=true;notice("actionMessage","명령을 전달하는 중...");try{await api("player_action",{project_id:selectedProject.id,roblox_user_id:actionTarget.id,username:actionTarget.name,command_type:actionTarget.type,reason:$("actionReason").value.trim()||"운영자 조치",duration_minutes:Number($("banDuration").value)});notice("actionMessage","명령이 등록되었습니다.","success");await loadConsole();setTimeout(closeModal,700)}catch(e){notice("actionMessage",e.message,"error")}finally{b.disabled=false}});
+async function saveAutomation(){if(!selectedProject){notice("automationMessage","먼저 게임을 등록하세요.","error");return}const merged={...settings,moderation_enabled:$("moderationEnabled").checked,forbidden_words:$("forbiddenWords").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean).slice(0,50),chat_action:$("chatAction").value,chat_warning_limit:Math.max(2,Math.min(20,Number($("chatWarningLimit").value)||3)),spam_enabled:$("spamEnabled").checked,spam_count:Math.max(2,Math.min(10,Number($("spamCount").value)||4)),spam_window:Math.max(2,Math.min(60,Number($("spamWindow").value)||8)),warnings_enabled:$("warningsEnabled").checked,warning_limit:Math.max(2,Math.min(20,Number($("warningLimit").value)||3)),warning_action:$("warningAction").value};notice("automationMessage","저장 중...");try{await api("update_settings",{project_id:selectedProject.id,moderation_enabled:merged.moderation_enabled,settings:merged});settings=merged;notice("automationMessage","운영 규칙을 저장했습니다.","success");renderOverview()}catch(e){notice("automationMessage",e.message,"error")}}
+$("saveAutomation").addEventListener("click",saveAutomation);
+$("playerSearch").addEventListener("input",renderPlayers);$("refreshData").addEventListener("click",()=>loadConsole());
+$("globalProject").addEventListener("change",async e=>{selectedProject=projects.find(p=>p.id===e.target.value)||null;projectOptions();if(selectedProject){await Promise.all([loadSettings(),loadConsole()])}else{settings={};consoleData={online_players:[],players:[],events:[],pending_commands:0};renderOverview();renderPlayers();renderEvents()}});
+$("addProjectTop").addEventListener("click",()=>nav("connect"));
+$("projectForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("projectName").value.trim(),raw=$("placeId").value.trim(),place_id=raw?Number(raw):null;if(raw&&(!Number.isSafeInteger(place_id)||place_id<=0)){notice("projectMessage","Place ID는 양의 정수로 입력하세요.","error");return}const b=e.currentTarget.querySelector("button");b.disabled=true;notice("projectMessage","게임 등록 중...");try{const r=await api("create_project",{name,place_id});issuedKey=r.api_key;selectedProject=r.project;await loadProjects();showKey(issuedKey);nav("connect");notice("keyMessage","게임이 등록되고 API 키가 발급되었습니다.","success");$("projectName").value="";$("placeId").value=""}catch(err){notice("projectMessage",err.message,"error")}finally{b.disabled=false}});
+$("connectionProject").addEventListener("change",e=>{selectedProject=projects.find(p=>p.id===e.target.value)||null;projectOptions();$("issuedKeyPanel").hidden=true;issuedKey="";if(selectedProject)loadSettings()});
+function connectorScript(projectId){return `-- ROCON Server Connector
+-- Put this normal Script in ServerScriptService.
+-- Enable Game Settings > Security > Allow HTTP Requests.
+-- Never place this key in a LocalScript or ReplicatedStorage.
 
-async function loadProjects(){
-  const result=await api("list_projects");
-  projects=result.projects||[];
-  renderProjects();
-  renderOverview();
-  renderProjectSelectors();
-  if(selectedProjectId && !projects.some(p=>p.id===selectedProjectId)) selectedProjectId="";
-  if(!selectedProjectId && projects.length) selectedProjectId=projects[0].id;
-  selectedProject=projects.find(p=>p.id===selectedProjectId)||null;
-  renderProjectSelectors();
-  updateStats();
-  if(selectedProject) await loadSettings();
-}
-function renderProjects(){
-  $("projectCount").textContent=projects.length+"개";
-  if(!projects.length){$("projectList").innerHTML='<div class="empty-state">아직 등록된 프로젝트가 없습니다. 위에서 첫 게임을 등록하세요.</div>';return;}
-  $("projectList").innerHTML=projects.map(p=>`
-    <div class="project-row"><div class="project-symbol">r</div><div class="project-info"><b>${escapeHtml(p.name)}</b><small>Place ID: ${p.place_id||"미등록"} · 등록일 ${new Date(p.created_at).toLocaleDateString("ko-KR")}</small></div><span class="status-pill ${p.connection_status==="connected"?"connected":""}">${p.connection_status==="connected"?"연결됨":"연결 대기"}</span><div class="project-actions"><button class="button-secondary" data-select="${p.id}">관리하기</button><button class="button-secondary" data-key="${p.id}">API 키</button></div></div>`).join("");
-  $("projectList").querySelectorAll("[data-select]").forEach(b=>b.addEventListener("click",async()=>{selectedProjectId=b.dataset.select;selectedProject=projects.find(p=>p.id===selectedProjectId);renderProjectSelectors();await loadSettings();navigate("chat");}));
-  $("projectList").querySelectorAll("[data-key]").forEach(b=>b.addEventListener("click",()=>{selectedProjectId=b.dataset.key;selectedProject=projects.find(p=>p.id===selectedProjectId);renderProjectSelectors();navigate("connection");}));
-}
-function renderOverview(){
-  if(!projects.length){$("overviewProjects").innerHTML='<div class="empty-state">아직 등록된 프로젝트가 없습니다.</div>';return;}
-  $("overviewProjects").innerHTML=projects.slice(0,4).map(p=>`
-  <div class="overview-project"><div class="project-symbol">r</div><div class="overview-project-info"><b>${escapeHtml(p.name)}</b><small>Place ID: ${p.place_id||"미등록"}</small></div><span class="status-pill ${p.connection_status==="connected"?"connected":""}">${p.connection_status==="connected"?"연결됨":"대기 중"}</span></div>`).join("");
-}
-function renderProjectSelectors(){
-  const select=$("connectionProject"),old=selectedProjectId;
-  select.innerHTML='<option value="">프로젝트를 선택하세요</option>'+projects.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</option>').join("");
-  select.value=old||"";
-  $("chatProjectLabel").textContent=selectedProject?selectedProject.name:"프로젝트 선택 필요";
-  const p=projects.find(x=>x.id===select.value);
-  $("connectionStatus").innerHTML=p?'<i></i> '+(p.connection_status==="connected"?"연결됨":"연결 대기"):'<i></i> 프로젝트 선택 필요';
-  $("connectionStatus").classList.toggle("connected",p?.connection_status==="connected");
-}
-function updateStats(){
-  $("statProjects").textContent=projects.length;
-  $("statConnected").textContent=projects.filter(p=>p.connection_status==="connected").length;
-  let count=0;
-  if(currentSettings.chat_enabled)count++;
-  if(currentSettings.spam_enabled)count++;
-  if(currentSettings.warnings_enabled)count++;
-  if(currentSettings.auth_required)count++;
-  $("statFeatures").textContent=count;
-}
-async function loadSettings(){
-  if(!selectedProject)return;
-  $("chatProjectLabel").textContent=selectedProject.name;
-  try{
-    const result=await api("get_project_settings",{project_id:selectedProject.id});
-    currentSettings=result.settings?.settings||{};
-    currentSettings.auth_required=result.settings?.auth_required===true;
-    $("chatEnabled").checked=currentSettings.chat_enabled===true;
-    $("forbiddenWords").value=Array.isArray(currentSettings.forbidden_words)?currentSettings.forbidden_words.join("\n"):"";
-    $("chatAction").value=currentSettings.chat_action||"warn";
-    $("spamEnabled").checked=currentSettings.spam_enabled===true;
-    $("spamCount").value=currentSettings.spam_count||4;
-    $("spamWindow").value=currentSettings.spam_window||8;
-    $("spamAction").value=currentSettings.spam_action||"warn";
-    $("warningsEnabled").checked=currentSettings.warnings_enabled===true;
-    $("warningLimit").value=currentSettings.warning_limit||3;
-    $("warningAction").value=currentSettings.warning_action||"kick";
-    $("authRequired").checked=result.settings?.auth_required===true;
-    $("authTtl").value=String(result.settings?.auth_code_ttl_seconds||300);
-    updateStats();
-  }catch(error){notice("chatMessage",error.message,"error");}
-}
-function requireProject(id){if(!selectedProject){notice(id,"먼저 게임 프로젝트를 선택하세요.","error");return false;}return true;}
-async function saveConfig(partial, noticeId){
-  if(!requireProject(noticeId))return;
-  const merged={...currentSettings,...partial};
-  notice(noticeId,"설정을 저장하는 중...");
-  try{
-    await api("update_settings",{project_id:selectedProject.id,settings:merged});
-    currentSettings=merged; updateStats(); notice(noticeId,"설정을 저장했습니다.","success");
-  }catch(error){notice(noticeId,error.message,"error");}
-}
-$("projectForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const name=$("projectName").value.trim(),raw=$("placeId").value.trim(),place_id=raw?Number(raw):null;
-  if(raw&&(!Number.isSafeInteger(place_id)||place_id<=0)){notice("projectMessage","Place ID는 양의 정수로 입력하세요.","error");return;}
-  const btn=$("projectForm").querySelector("button");btn.disabled=true;notice("projectMessage","프로젝트 생성 중...");
-  try{
-    const result=await api("create_project",{name,place_id});
-    selectedProjectId=result.project.id;selectedProject=result.project;issuedKey=result.api_key;issuedProjectId=result.project.id;
-    $("projectName").value="";$("placeId").value="";
-    await loadProjects();showIssuedKey(issuedKey,issuedProjectId);navigate("connection");
-    notice("keyMessage","프로젝트가 생성되었고 API 키가 발급되었습니다.","success");
-  }catch(error){notice("projectMessage",error.message,"error");}
-  finally{btn.disabled=false;}
-});
-$("connectionProject").addEventListener("change",async e=>{
-  selectedProjectId=e.target.value;selectedProject=projects.find(p=>p.id===selectedProjectId)||null;
-  renderProjectSelectors();if(selectedProject)await loadSettings();
-  $("issuedKeyPanel").hidden=true;issuedKey="";
-});
-function connectorScript(projectId){
- return `-- ROCON Connector
--- Place this Script in ServerScriptService.
--- Paste your project API key into API_KEY below.
--- Keep this key on the server. Never use a LocalScript.
-
+local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local API_URL = "${SUPABASE_URL}/functions/v1/rocon-api"
-local PROJECT_ID = "${projectId}"
 local API_KEY = "PASTE_YOUR_ROCON_API_KEY_HERE"
+local PROJECT_ID = "${projectId}"
 
-local function getSettings()
+local settings = {}
+local recentMessages = {}
+local warningCounts = {}
+local function request(action, data)
+    data = data or {}
+    data.action = action
     local response = HttpService:RequestAsync({
-        Url = API_URL,
-        Method = "POST",
-        Headers = {
-            ["Content-Type"] = "application/json",
-            ["x-rocon-key"] = API_KEY
-        },
-        Body = HttpService:JSONEncode({ action = "get_settings" })
+        Url = API_URL, Method = "POST",
+        Headers = {["Content-Type"]="application/json", ["x-rocon-key"]=API_KEY},
+        Body = HttpService:JSONEncode(data)
     })
-    if not response.Success then
-        warn("[ROCON] Settings request failed:", response.StatusCode)
-        return nil
-    end
-    local decoded = HttpService:JSONDecode(response.Body)
-    return decoded.settings
+    if not response.Success then error("ROCON API "..tostring(response.StatusCode)) end
+    return HttpService:JSONDecode(response.Body)
 end
-
-local currentSettings = nil
+local function report(kind, message, player, severity)
+    pcall(function()
+        request("report_event", {event_type=kind, message=message,
+            roblox_user_id=player and player.UserId or nil,
+            username=player and player.Name or "", severity=severity or "info"})
+    end)
+end
+local function notify(player, message)
+    pcall(function()
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "ROCONNotice"
+        gui.ResetOnSpawn = false
+        local label = Instance.new("TextLabel")
+        label.Size = UDim2.new(0.6,0,0,48)
+        label.Position = UDim2.new(0.2,0,0.08,0)
+        label.BackgroundColor3 = Color3.fromRGB(22,34,50)
+        label.TextColor3 = Color3.new(1,1,1)
+        label.TextScaled = true
+        label.Font = Enum.Font.GothamMedium
+        label.Text = message
+        label.Parent = gui
+        gui.Parent = player:WaitForChild("PlayerGui",5)
+        task.delay(5,function() if gui then gui:Destroy() end end)
+    end)
+end
 local function refreshSettings()
-    local ok, result = pcall(getSettings)
-    if ok and result then
-        currentSettings = result
-        print("[ROCON] Settings synchronized for project " .. PROJECT_ID)
-        -- ROCON-managed game features read currentSettings from this point.
-    else
-        warn("[ROCON] Could not synchronize project settings:", result)
+    local ok, result = pcall(function() return request("get_settings") end)
+    if ok and result and result.settings then settings = result.settings.settings or {} end
+end
+local function executeCommands()
+    local ok, result = pcall(function() return request("get_commands") end)
+    if not ok or not result then return end
+    for _, command in ipairs(result.commands or {}) do
+        local player = Players:GetPlayerByUserId(tonumber(command.roblox_user_id))
+        if player then
+            if command.command_type == "warn" then
+                notify(player, "ROCON 경고: "..tostring(command.reason))
+            elseif command.command_type == "kick" then
+                player:Kick("ROCON 운영 조치: "..tostring(command.reason))
+            elseif command.command_type == "ban" then
+                player:Kick("ROCON 이용 제한: "..tostring(command.reason))
+            end
+        end
+        pcall(function() request("ack_command", {command_id=command.id}) end)
     end
 end
-
-refreshSettings()
-while true do
-    task.wait(30)
-    refreshSettings()
+local function handleViolation(player, reason, action)
+    warningCounts[player.UserId] = (warningCounts[player.UserId] or 0) + 1
+    report("chat_violation", reason, player, "warning")
+    if action == "kick" then
+        player:Kick("ROCON 채팅 규칙 위반")
+    else
+        notify(player, "채팅 규칙 위반이 감지되었습니다. 경고 "..warningCounts[player.UserId].."회")
+        local limit = tonumber(settings.warning_limit) or 3
+        if settings.warnings_enabled and warningCounts[player.UserId] >= limit then
+            if settings.warning_action == "tempban" then
+                player:Kick("ROCON 경고 누적으로 1시간 이용이 제한되었습니다.")
+            else
+                player:Kick("ROCON 경고 누적으로 게임에서 내보내졌습니다.")
+            end
+        end
+    end
 end
-`;
-}
-function showIssuedKey(key,projectId){
-  issuedKey=key;issuedProjectId=projectId;
-  $("apiKeyValue").textContent=key;
-  $("scriptValue").textContent=connectorScript(projectId);
-  $("issuedKeyPanel").hidden=false;
-  $("issuedKeyPanel").scrollIntoView({behavior:"smooth",block:"center"});
-}
-$("issueKey").addEventListener("click",async()=>{
-  if(!selectedProject){notice("keyMessage","먼저 프로젝트를 선택하세요.","error");return;}
-  const btn=$("issueKey");btn.disabled=true;notice("keyMessage","새 API 키 발급 중...");
-  try{
-    const result=await api("rotate_key",{project_id:selectedProject.id});
-    showIssuedKey(result.api_key,selectedProject.id);
-    notice("keyMessage","새 키가 발급되었습니다. 이전 키는 폐기되었습니다.","success");
-  }catch(error){notice("keyMessage",error.message,"error");}
-  finally{btn.disabled=false;}
-});
-$("copyKey").addEventListener("click",async()=>{if(!issuedKey)return;await navigator.clipboard.writeText(issuedKey);$("copyKey").textContent="복사 완료";});
-$("copyScript").addEventListener("click",async()=>{await navigator.clipboard.writeText($("scriptValue").textContent);$("copyScript").textContent="복사 완료";});
-$("saveChat").addEventListener("click",()=>saveConfig({
-  chat_enabled:$("chatEnabled").checked,
-  forbidden_words:$("forbiddenWords").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean).slice(0,50),
-  chat_action:$("chatAction").value
-},"chatMessage"));
-$("saveSpam").addEventListener("click",()=>saveConfig({
-  spam_enabled:$("spamEnabled").checked,
-  spam_count:Math.max(2,Math.min(10,Number($("spamCount").value)||4)),
-  spam_window:Math.max(2,Math.min(60,Number($("spamWindow").value)||8)),
-  spam_action:$("spamAction").value
-},"spamMessage"));
-$("savePlayers").addEventListener("click",()=>saveConfig({
-  warnings_enabled:$("warningsEnabled").checked,
-  warning_limit:Math.max(2,Math.min(20,Number($("warningLimit").value)||3)),
-  warning_action:$("warningAction").value
-},"playersMessage"));
-$("saveVerification").addEventListener("click",async()=>{
-  if(!requireProject("verificationMessage"))return;
-  notice("verificationMessage","설정을 저장하는 중...");
-  try{
-    await api("update_settings",{project_id:selectedProject.id,auth_required:$("authRequired").checked,auth_code_ttl_seconds:Number($("authTtl").value)});
-    currentSettings.auth_required=$("authRequired").checked;updateStats();
-    notice("verificationMessage","계정 인증 설정을 저장했습니다.","success");
-  }catch(error){notice("verificationMessage",error.message,"error");}
-});
-document.querySelectorAll("[data-chat-tab]").forEach(btn=>btn.addEventListener("click",()=>{
-  document.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===btn));
-  $("chatFilters").hidden=btn.dataset.chatTab!=="filters";$("chatSpam").hidden=btn.dataset.chatTab!=="spam";
-}));
-$("discordLoginBtn").addEventListener("click",async()=>{
-  const btn=$("discordLoginBtn");btn.disabled=true;notice("loginMessage","Discord 로그인 페이지로 이동합니다.");
-  const {error}=await supabase.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+location.pathname,scopes:"identify email"}});
-  if(error){notice("loginMessage",error.message,"error");btn.disabled=false;}
-});
-$("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();});
-supabase.auth.onAuthStateChange((_event,session)=>{
-  setUser(session?.user||null);
-  if(session?.user)loadProjects().catch(e=>notice("projectMessage",e.message,"error"));
-});
-const {data:{session}}=await supabase.auth.getSession();
-setUser(session?.user||null);
-if(session?.user){
-  try{await loadProjects();const initial=location.hash.slice(1);if(pageNames[initial])navigate(initial);}
-  catch(error){notice("projectMessage",error.message,"error");}
-}else if(location.hash==="#verify"){history.replaceState(null,"",location.pathname);}
+local function onPlayer(player)
+    report("player_join", player.Name.." 접속", player)
+    local ok, state = pcall(function() return request("check_player", {roblox_user_id=player.UserId}) end)
+    if ok and state and state.banned then
+        player:Kick("ROCON에서 이용이 제한된 계정입니다.")
+        return
+    end
+    player.Chatted:Connect(function(message)
+        if not settings.moderation_enabled then return end
+        local lower = string.lower(message)
+        for _, word in ipairs(settings.forbidden_words or {}) do
+            if word ~= "" and string.find(lower, string.lower(word), 1, true) then
+                handleViolation(player, "금칙어 감지", settings.chat_action or "warn")
+                return
+            end
+        end
+        if settings.spam_enabled then
+            local now = os.clock()
+            local state = recentMessages[player.UserId] or {items={}}
+            table.insert(state.items, {text=lower,time=now})
+            for i=#state.items,1,-1 do
+                if now-state.items[i].time > (tonumber(settings.spam_window) or 8) then table.remove(state.items,i) end
+            end
+            recentMessages[player.UserId] = state
+            local repeats = 0
+            for _, item in ipairs(state.items) do if item.text == lower then repeats += 1 end end
+            if repeats >= (tonumber(settings.spam_count) or 4) then
+                state.items = {}
+                handleViolation(player, "반복 채팅 감지", settings.chat_action or "warn")
+            end
+        end
+    end)
+end
+Players.PlayerAdded:Connect(onPlayer)
+Players.PlayerRemoving:Connect(function(player)
+    report("player_leave", player.Name.." 퇴장", player)
+    recentMessages[player.UserId] = nil
+    warningCounts[player.UserId] = nil
+end)
+for _, player in ipairs(Players:GetPlayers()) do task.spawn(onPlayer, player) end
+
+task.spawn(function()
+    while true do
+        local list = {}
+        for _, player in ipairs(Players:GetPlayers()) do
+            table.insert(list, {user_id=player.UserId, username=player.Name})
+        end
+        pcall(function() request("heartbeat", {players=list}) end)
+        task.wait(15)
+    end
+end)
+task.spawn(function()
+    while true do
+        refreshSettings()
+        executeCommands()
+        task.wait(5)
+    end
+end)
+print("[ROCON] Connector started for project ${projectId}")
+`}
+function showKey(key){issuedKey=key;$("apiKeyValue").textContent=key;$("scriptValue").textContent=connectorScript(selectedProject.id);$("issuedKeyPanel").hidden=false}
+function showKey(key){issuedKey=key;$("apiKeyValue").textContent=key;$("scriptValue").textContent=connectorScript(selectedProject.id);$("issuedKeyPanel").hidden=false}
+$("issueKey").addEventListener("click",async()=>{if(!selectedProject){notice("keyMessage","먼저 게임을 등록하세요.","error");return}const b=$("issueKey");b.disabled=true;notice("keyMessage","키 발급 중...");try{const r=await api("rotate_key",{project_id:selectedProject.id});showKey(r.api_key);notice("keyMessage","새 키가 발급되었습니다. 이전 키는 폐기되었습니다.","success")}catch(e){notice("keyMessage",e.message,"error")}finally{b.disabled=false}});
+$("copyKey").addEventListener("click",async()=>{if(issuedKey){await navigator.clipboard.writeText(issuedKey);$("copyKey").textContent="복사 완료"}});
+$("copyScript").addEventListener("click",async()=>{await navigator.clipboard.writeText($("scriptValue").textContent);$("copyScript").textContent="복사 완료"});
+$("discordLoginBtn").addEventListener("click",async()=>{const b=$("discordLoginBtn");b.disabled=true;notice("loginMessage","Discord 로그인으로 이동합니다.");const {error}=await supabase.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+location.pathname,scopes:"identify email"}});if(error){notice("loginMessage",error.message,"error");b.disabled=false}});
+$("logoutBtn").addEventListener("click",()=>supabase.auth.signOut());
+supabase.auth.onAuthStateChange((_e,s)=>{setUser(s?.user||null);if(s?.user)loadProjects().catch(e=>notice("projectMessage",e.message,"error"))});
+const {data:{session}}=await supabase.auth.getSession();setUser(session?.user||null);if(session?.user){try{await loadProjects();const p=location.hash.slice(1);if(names[p])nav(p)}catch(e){notice("projectMessage",e.message,"error")}}
+setInterval(()=>{if(! $("appShell").hidden&&selectedProject)loadConsole()},15000);
