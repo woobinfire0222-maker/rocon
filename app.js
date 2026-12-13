@@ -136,8 +136,8 @@ local function executeCommands()
                 end
             end
             if handled then
-                if isGlobal then processedCommands[command.id] = os.time()
-                else pcall(function() request("ack_command", {command_id=command.id}) end) end
+                if isGlobal then processedCommands[command.id] = os.time() end
+                pcall(function() request("ack_command", {command_id=command.id}) end)
             end
         end
     end
