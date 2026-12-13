@@ -60,6 +60,7 @@ local settings = {}
 local settingsLoaded = false
 local recentMessages = {}
 local warningCounts = {}
+local processedCommands = {}
 local function request(action, data)
     data = data or {}
     data.action = action
@@ -104,35 +105,44 @@ local function executeCommands()
     local ok, result = pcall(function() return request("get_commands") end)
     if not ok or not result then return end
     for _, command in ipairs(result.commands or {}) do
-        local handled = false
-        if command.command_type == "shutdown" then
-            for _, target in ipairs(Players:GetPlayers()) do target:Kick("ROCON 운영자가 서버를 종료했습니다.") end
-            handled = true
-        elseif command.command_type == "announce" then
-            local message = tostring(command.payload and command.payload.message or "")
-            local targets = Players:GetPlayers()
-            if message ~= "" and #targets > 0 then
-                for _, target in ipairs(targets) do notify(target, "[게임 공지] "..message) end
+        local isGlobal = command.command_type == "announce" or command.command_type == "shutdown"
+        if not isGlobal or not processedCommands[command.id] then
+            local handled = false
+            if command.command_type == "shutdown" then
+                for _, target in ipairs(Players:GetPlayers()) do target:Kick("ROCON 운영자가 서버를 종료했습니다.") end
                 handled = true
-            end
-        else
-            local player = Players:GetPlayerByUserId(tonumber(command.roblox_user_id))
-            if command.command_type == "unban" then
-                handled = true
-            elseif command.command_type == "ban" then
-                if player then player:Kick("ROCON 이용 제한: "..tostring(command.reason)) end
-                handled = true
-            elseif player then
-                if command.command_type == "warn" then
-                    notify(player, "ROCON 경고: "..tostring(command.reason))
-                    handled = true
-                elseif command.command_type == "kick" then
-                    player:Kick("ROCON 운영 조치: "..tostring(command.reason))
+            elseif command.command_type == "announce" then
+                local message = tostring(command.payload and command.payload.message or "")
+                local targets = Players:GetPlayers()
+                if message ~= "" and #targets > 0 then
+                    for _, target in ipairs(targets) do notify(target, "[게임 공지] "..message) end
                     handled = true
                 end
+            else
+                local player = Players:GetPlayerByUserId(tonumber(command.roblox_user_id))
+                if command.command_type == "unban" then
+                    handled = true
+                elseif command.command_type == "ban" then
+                    if player then player:Kick("ROCON 이용 제한: "..tostring(command.reason)) end
+                    handled = true
+                elseif player then
+                    if command.command_type == "warn" then
+                        notify(player, "ROCON 경고: "..tostring(command.reason))
+                        handled = true
+                    elseif command.command_type == "kick" then
+                        player:Kick("ROCON 운영 조치: "..tostring(command.reason))
+                        handled = true
+                    end
+                end
+            end
+            if handled then
+                if isGlobal then processedCommands[command.id] = os.time()
+                else pcall(function() request("ack_command", {command_id=command.id}) end) end
             end
         end
-        if handled then pcall(function() request("ack_command", {command_id=command.id}) end) end
+    end
+    for id, seenAt in pairs(processedCommands) do
+        if os.time() - seenAt > 600 then processedCommands[id] = nil end
     end
 end
 local function handleViolation(player, reason, action)
