@@ -150,3 +150,16 @@ pre{max-height:360px;overflow:auto;padding:15px;border:1px solid #e0e7f0;border-
  .selected-project-label{align-self:start}.welcome-art{width:145px;height:145px}.welcome-art .orb-one{width:180px;height:180px}
  .panel-footer{align-items:flex-end}.key-value{align-items:start;flex-direction:column}.key-value button{width:100%}
 }
+
+/* Project deletion danger zone */
+.danger-zone{max-width:920px;margin-top:15px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-color:#f0dede;background:linear-gradient(115deg,#fff 0%,#fffafa 100%)}
+.danger-copy{min-width:0}.danger-copy h3{font-size:13px;margin:8px 0 5px;color:#8e3f46;letter-spacing:-.03em}
+.danger-copy p{font-size:10px;line-height:1.7;color:#9b777a;margin:0;max-width:560px}
+.danger-button{border:1px solid #efc9cc;background:#fff5f5;color:#c0444e;border-radius:10px;padding:10px 14px;font-size:10px;font-weight:800;white-space:nowrap;transition:.18s}
+.danger-button:hover:not(:disabled){background:#c0444e;color:#fff;border-color:#c0444e;box-shadow:0 5px 14px #c0444e22}
+.danger-button:disabled{opacity:.45;cursor:not-allowed}
+.delete-modal{border-color:#f0d9db}
+.delete-modal h2{color:#8e3f46}
+.delete-summary{padding:12px 13px;margin:0 0 16px;border:1px solid #f0e0e1;background:#fff8f8;color:#8e555b;border-radius:10px;font-size:11px;font-weight:750}
+.delete-modal .modal-subtitle{line-height:1.8}
+@media(max-width:700px){.danger-zone{align-items:stretch;flex-direction:column}.danger-button{width:100%}}
