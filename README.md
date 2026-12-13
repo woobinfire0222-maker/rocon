@@ -8,7 +8,7 @@ Roblox 게임 운영 관리 플랫폼 — TEND GROUP
 - 프로젝트 생성 및 목록 조회
 - 프로젝트별 API 키 발급 / 재발급 (원문은 발급 시 1회 표시)
 - Roblox ServerScriptService용 Connector 코드 생성
-- 8자리 일회용 웹 인증 코드
+- 프로젝트 설정에서 선택적으로 켜는 8자리 일회용 게임 계정 인증 (기본 OFF)
 - 프로젝트별 인증 설정 조회
 
 ## 저장소 구성
@@ -31,7 +31,7 @@ Roblox 게임 운영 관리 플랫폼 — TEND GROUP
 ## 배포
 GitHub Pages에서 이 저장소의 `main` 브랜치 / root 폴더를 배포 대상으로 설정하세요. 커스텀 도메인을 사용하려면 DNS와 GitHub Pages의 Custom domain을 별도로 설정해야 합니다.
 
-## Roblox 연결
+## 게임 인증 설정\n- Discord 로그인과 Roblox 게임 인증은 서로 별개입니다. ROCON 로그인에는 게임 인증 코드가 필요하지 않습니다.\n- 프로젝트 설정에서 '게임 계정 인증'을 켜면 연결 스크립트가 플레이어에게 일회용 코드를 표시합니다. 기본값은 OFF입니다.\n- 인증 코드를 입력하려면 사이트 주소 뒤에 `#verify`를 붙여 인증 화면으로 이동합니다.\n\n## Roblox 연결
 1. 프로젝트 생성 후 API 키를 보관합니다.
 2. 연결 스크립트를 생성합니다.
 3. Roblox Studio에서 Game Settings > Security의 HTTP Requests를 활성화합니다.
