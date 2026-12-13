@@ -12,6 +12,8 @@ ROCON은 Roblox 게임의 인증, 플레이어 관리, 자동 채팅 제재, 운
 - Edge Function: `rocon-api`
 - DB 테이블: `rocon_projects`, `rocon_api_keys`, `rocon_settings`, `rocon_auth_codes`, `rocon_auth_rate_limits`
 - 브라우저는 Supabase publishable key만 사용한다.
+- 사용자 로그인은 이메일이 아니라 Supabase Auth의 Discord OAuth만 사용한다.
+- Discord provider 설정은 Supabase Dashboard의 Auth Providers에서 Client ID/Secret을 등록해야 한다.
 - Edge Function만 service_role 키를 사용한다.
 - API 키는 원문 저장 금지, SHA-256 해시만 DB에 저장한다.
 - ROCON 데이터는 반드시 `rocon_` 접두어로 분리한다.
