@@ -127,12 +127,14 @@ local function onPlayer(player)
         return
     end
     player.Chatted:Connect(function(message)
-        if not settings.moderation_enabled then return end
+        if not settings.moderation_enabled and not settings.spam_enabled then return end
         local lower = string.lower(message)
-        for _, word in ipairs(settings.forbidden_words or {}) do
-            if word ~= "" and string.find(lower, string.lower(word), 1, true) then
-                handleViolation(player, "금칙어 감지", settings.chat_action or "warn")
-                return
+        if settings.moderation_enabled then
+            for _, word in ipairs(settings.forbidden_words or {}) do
+                if word ~= "" and string.find(lower, string.lower(word), 1, true) then
+                    handleViolation(player, "금칙어 감지", settings.chat_action or "warn")
+                    return
+                end
             end
         end
         if settings.spam_enabled then
@@ -179,7 +181,6 @@ task.spawn(function()
 end)
 print("[ROCON] Connector started for project ${projectId}")
 `}
-function showKey(key){issuedKey=key;$("apiKeyValue").textContent=key;$("scriptValue").textContent=connectorScript(selectedProject.id);$("issuedKeyPanel").hidden=false}
 function showKey(key){issuedKey=key;$("apiKeyValue").textContent=key;$("scriptValue").textContent=connectorScript(selectedProject.id);$("issuedKeyPanel").hidden=false}
 $("issueKey").addEventListener("click",async()=>{if(!selectedProject){notice("keyMessage","먼저 게임을 등록하세요.","error");return}const b=$("issueKey");b.disabled=true;notice("keyMessage","키 발급 중...");try{const r=await api("rotate_key",{project_id:selectedProject.id});showKey(r.api_key);notice("keyMessage","새 키가 발급되었습니다. 이전 키는 폐기되었습니다.","success")}catch(e){notice("keyMessage",e.message,"error")}finally{b.disabled=false}});
 $("copyKey").addEventListener("click",async()=>{if(issuedKey){await navigator.clipboard.writeText(issuedKey);$("copyKey").textContent="복사 완료"}});
