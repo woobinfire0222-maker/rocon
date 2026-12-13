@@ -102,7 +102,7 @@ local function refreshSettings()
     if ok and result and result.settings then settings = result.settings.settings or {}; settingsLoaded = true end
 end
 local function executeCommands()
-    local ok, result = pcall(function() return request("get_commands") end)
+    local ok, result = pcall(function() return request("get_commands", {connector_version=2}) end)
     if not ok or not result then return end
     for _, command in ipairs(result.commands or {}) do
         local isGlobal = command.command_type == "announce" or command.command_type == "shutdown"
