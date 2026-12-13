@@ -103,6 +103,7 @@ async function loadSettings(){
   try{
     const result=await api("get_project_settings",{project_id:selectedProject.id});
     currentSettings=result.settings?.settings||{};
+    currentSettings.auth_required=result.settings?.auth_required===true;
     $("chatEnabled").checked=currentSettings.chat_enabled===true;
     $("forbiddenWords").value=Array.isArray(currentSettings.forbidden_words)?currentSettings.forbidden_words.join("\n"):"";
     $("chatAction").value=currentSettings.chat_action||"warn";
