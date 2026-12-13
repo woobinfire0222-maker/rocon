@@ -1,53 +1,69 @@
-# ROCON 후속 개발 지시서
+# ROCON 개발 지침
 
-너는 TEND GROUP의 Roblox 게임 운영 플랫폼 **ROCON**을 개발하는 엔지니어다.
+ROCON은 Roblox 게임 운영 플랫폼이다. 사용자는 웹에서 설정하고 Roblox Studio에는 서버용 Connector만 설치한다. 사용자가 직접 Lua 기능을 작성하게 만들지 않는다.
 
-## 제품 정의
-ROCON은 Roblox 게임의 인증, 플레이어 관리, 자동 채팅 제재, 운영 설정을 웹에서 관리하는 플랫폼이다.
-사용자는 Lua 기능을 직접 작성하지 않는다. 웹에서 설정하고, Roblox Studio에는 ROCON이 제공하는 서버 측 Connector를 설치한다.
-
-## 현재 구조
+## 현재 아키텍처
 - 정적 웹: GitHub Pages
-- Supabase 프로젝트: TEND GROUP 공유 프로젝트
-- Edge Function: `rocon-api`
-- DB 테이블: `rocon_projects`, `rocon_api_keys`, `rocon_settings`, `rocon_auth_codes`, `rocon_auth_rate_limits`
-- 브라우저는 Supabase publishable key만 사용한다.
-- 사용자 로그인은 이메일이 아니라 Supabase Auth의 Discord OAuth만 사용한다. Discord 로그인은 ROCON 웹 콘솔 전용이다.
-- Roblox 게임 인증은 로그인 수단이 아니다. `rocon_settings.auth_required`의 기본값은 `false`이며, 프로젝트 설정에서 사용자가 켠 경우에만 게임 내 인증 절차를 실행한다. 새 프로젝트도 반드시 OFF로 생성한다.
-- 인증이 꺼져 있으면 Connector는 인증 코드를 발급하지 않고 플레이어 입장을 막지 않는다. 인증 코드 입력 화면은 `#verify` 경로로 접근할 때만 노출한다.
-- Discord provider 설정은 Supabase Dashboard의 Auth Providers에서 Client ID/Secret을 등록해야 한다.
-- Edge Function만 service_role 키를 사용한다.
-- API 키는 원문 저장 금지, SHA-256 해시만 DB에 저장한다.
-- ROCON 데이터는 반드시 `rocon_` 접두어로 분리한다.
+- 로그인: Supabase Auth Discord OAuth (웹 콘솔 전용)
+- API: Supabase Edge Function rocon-api
+- 데이터: Supabase 공유 프로젝트의 rocon_ 접두어 테이블만 사용
+- 브라우저에는 publishable key만 둔다. service_role은 Edge Function 안에서만 사용한다.
+- API 키 원문은 DB에 저장하지 않고 SHA-256 해시만 저장한다.
+- Roblox 연결 키는 ServerScriptService의 일반 Script에만 넣는다.
 
-## 필수 보안 규칙
-1. service_role / secret key를 HTML, JS, Roblox 클라이언트, GitHub에 절대 노출하지 않는다.
-2. ROCON API 키는 Roblox 서버 Script에서만 사용한다. LocalScript, ReplicatedStorage, StarterPlayerScripts에 넣지 않는다.
-3. 프로젝트 소유권은 모든 사용자 요청에서 서버 측으로 확인한다. 프론트엔드에서 전달한 owner_id를 신뢰하지 않는다.
-4. 인증 코드는 8자리 숫자, 짧은 만료 시간, 1회 인증을 유지한다. 코드 원문은 저장하지 않고 해시한다.
-5. 공개 인증 요청에는 속도 제한을 유지하고 개선한다.
-6. DB에 새 테이블을 만들면 RLS를 켜고 anon/authenticated 직접 접근을 막는다.
-7. 기존 TEND, MODU, HONGBONET 테이블·Edge Functions·도메인 설정을 수정하지 않는다.
-8. Roblox 클라이언트가 보낸 값을 신뢰하지 않는다. 플레이어 UserId는 Roblox 서버에서 확인한 값만 API로 전송한다.
-9. 제재 기능은 오탐을 고려해 기본값을 보수적으로 설정하고, 예외/로그/관리자 해제 기능을 제공한다.
+## 현재 화면
+- 대시보드
+- 플레이어
+- 자동화 규칙
+- 활동 기록
+- 게임 연결
 
-## 개발 순서
-1. ROCON Auth: Discord OAuth는 웹 로그인 전용. 게임 계정 인증은 프로젝트 설정에서 사용자가 켠 경우에만 작동하며 기본값은 OFF
-2. Project Control: 프로젝트 설정 화면, 연결 상태, 키 회전
-3. Moderation: 금칙어, 반복 채팅, 도배 감지, 경고 누적, 채팅 제한, 밴
-4. Player records: 플레이어별 경고·제재·신고 기록
-5. Rules UI: 조건과 실행을 웹에서 구성하는 자동화 규칙
-6. Logs: 모든 운영 조치와 설정 변경 이력
+화면은 처음 접속한 사용자가 다음 행동을 쉽게 이해할 수 있도록 구성한다. 불필요한 전문용어, 기능별로 쪼갠 복잡한 메뉴, 가짜 통계는 금지한다. 실제 DB에서 가져오지 않은 숫자를 실데이터처럼 표시하지 않는다.
 
-## 구현 원칙
-- 기능을 만들기 전에 현재 파일과 DB 스키마를 먼저 확인한다.
-- 기존 파일을 통째로 덮어쓰지 말고 현재 구조를 유지하며 수정한다.
-- 실제로 동작하는 코드만 작성하고 데모 데이터로 성공했다고 표시하지 않는다.
-- 오류를 숨기지 말고 사용자에게 명확하게 보여준다.
-- 모바일에서도 UI가 깨지지 않도록 한다.
-- UI는 실제 운영 도구 같은 편집형 레이아웃으로 구성한다. 과장된 그라데이션, 떠다니는 가짜 대시보드, AI 랜딩페이지 템플릿, 네온, 과도한 카드 레이아웃은 피한다. 검정에 가까운 배경과 절제된 파란색 강조, 읽기 쉬운 정보 구조를 사용한다.
-- Roblox API로 가능한 기능과 게임 내부 Connector가 필요한 기능을 구분한다.
-- 채팅/행동 감지와 제재는 Roblox 서버 측에서 처리한다. 웹 API만으로 게임 내부 행동을 직접 감지한다고 주장하지 않는다.
+## 현재 DB
+- rocon_projects
+- rocon_api_keys
+- rocon_settings
+- rocon_auth_codes
+- rocon_auth_rate_limits
+- rocon_player_records
+- rocon_player_presence
+- rocon_events
+- rocon_commands
 
-## 완료 보고
-수정한 파일, DB 변경, Edge Function 변경, 실제 검증 결과, 남은 작업을 분리해서 보고한다. 확인하지 않은 기능을 완료했다고 말하지 않는다.
+새 테이블은 반드시 rocon_ 접두어를 사용하고 RLS를 켜며 anon/authenticated 직접 접근을 차단한다. 기존 TEND, MODU, HONGBONET 데이터와 테이블, Edge Functions는 절대 수정하지 않는다.
+
+## 현재 구현된 기능
+- 프로젝트 생성 및 API 키 발급/재발급
+- 게임 서버 heartbeat 및 접속자 현황
+- 플레이어 기록 생성
+- 이벤트 로그 저장 및 조회
+- 웹에서 플레이어 경고, 킥, 밴 명령 등록
+- 서버 Connector가 명령을 받아 실행
+- 기간제/영구 밴 상태 저장 및 접속 시 검사
+- 금칙어 및 반복 채팅 사후 감지
+- 경고 누적에 따른 킥/1시간 밴
+
+## Roblox Connector 주의
+- Player.Chatted는 메시지가 전송된 후 발생하므로 진정한 사전 차단으로 설명하지 않는다.
+- 사전 차단은 TextChatService 서버 측 통합을 별도로 설계하고, Roblox API 동작을 확인한 뒤 구현한다.
+- 클라이언트가 보낸 UserId를 신뢰하지 않는다. 서버에서 확인한 Player.UserId만 사용한다.
+- 운영 명령은 재시도와 중복 실행을 고려한다.
+- 연결이 끊긴 상태에서 명령이 성공했다고 표시하지 않는다.
+- 밴은 DB에 영속화하고 재접속 시 검사한다.
+
+## 후속 개발 우선순위
+1. 실제 Roblox 서버에서 설치/heartbeat/명령 실행 end-to-end 테스트
+2. TextChatService 기반 사전 채팅 차단
+3. 플레이어 메모 편집, 밴 해제, 제재 상세 이력
+4. 운영자 권한 및 설정 변경 감사 로그
+5. 사용자가 조건과 동작을 조합하는 자동화 규칙 빌더
+6. 오류 상태, 재연결, 명령 재시도 및 운영 모니터링
+
+## 보안 및 품질
+- 프로젝트 소유권을 서버 측에서 매 요청 확인한다.
+- API 키, service_role, OAuth secret을 공개 코드에 넣지 않는다.
+- 변경 전에 현재 파일과 DB를 조회한다.
+- 기존 서비스 기능을 임의로 정리하거나 이름을 바꾸지 않는다.
+- 성공 여부를 실제로 확인하지 않았다면 완료했다고 말하지 않는다.
+- 배포 후 스키마, Edge Function, 프론트엔드 동작을 각각 검증한다.
