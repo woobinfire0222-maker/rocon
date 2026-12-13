@@ -163,3 +163,6 @@ pre{max-height:360px;overflow:auto;padding:15px;border:1px solid #e0e7f0;border-
 .delete-summary{padding:12px 13px;margin:0 0 16px;border:1px solid #f0e0e1;background:#fff8f8;color:#8e555b;border-radius:10px;font-size:11px;font-weight:750}
 .delete-modal .modal-subtitle{line-height:1.8}
 @media(max-width:700px){.danger-zone{align-items:stretch;flex-direction:column}.danger-button{width:100%}}
+
+/* ROCON feature expansion */
+.filter-select{min-width:145px;width:auto!important}.activity-panel{min-height:180px}.setting-panel .field-block>p{color:var(--muted,#7b8495);font-size:11px;line-height:1.6;margin:5px 0 10px}.modal textarea{width:100%;min-height:100px;resize:vertical;border:1px solid #dfe4ed;border-radius:11px;padding:12px;font:inherit;color:#202a3a;background:#fff;outline:none}.modal textarea:focus{border-color:#3568d4;box-shadow:0 0 0 3px #3568d41a}@media(max-width:700px){.filter-select{width:100%!important}.toolbar:has(.filter-select){align-items:stretch;flex-wrap:wrap}}
