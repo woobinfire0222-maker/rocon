@@ -106,17 +106,17 @@ local function executeCommands()
             end
         else
             local player = Players:GetPlayerByUserId(tonumber(command.roblox_user_id))
-            if player then
+            if command.command_type == "unban" then
+                handled = true
+            elseif command.command_type == "ban" then
+                if player then player:Kick("ROCON 이용 제한: "..tostring(command.reason)) end
+                handled = true
+            elseif player then
                 if command.command_type == "warn" then
                     notify(player, "ROCON 경고: "..tostring(command.reason))
                     handled = true
                 elseif command.command_type == "kick" then
                     player:Kick("ROCON 운영 조치: "..tostring(command.reason))
-                    handled = true
-                elseif command.command_type == "ban" then
-                    player:Kick("ROCON 이용 제한: "..tostring(command.reason))
-                    handled = true
-                elseif command.command_type == "unban" then
                     handled = true
                 end
             end
