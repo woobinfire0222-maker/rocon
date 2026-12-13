@@ -106,20 +106,17 @@ local function executeCommands()
     end
 end
 local function handleViolation(player, reason, action)
-    warningCounts[player.UserId] = (warningCounts[player.UserId] or 0) + 1
-    report("chat_violation", reason, player, "warning")
-    if action == "kick" then
-        player:Kick("ROCON 채팅 규칙 위반")
-    else
-        notify(player, "채팅 규칙 위반이 감지되었습니다. 경고 "..warningCounts[player.UserId].."회")
-        local limit = tonumber(settings.warning_limit) or 3
-        if settings.warnings_enabled and warningCounts[player.UserId] >= limit then
-            if settings.warning_action == "tempban" then
-                player:Kick("ROCON 경고 누적으로 1시간 이용이 제한되었습니다.")
-            else
-                player:Kick("ROCON 경고 누적으로 게임에서 내보내졌습니다.")
-            end
-        end
+    local ok, result = pcall(function()
+        return request("record_warning", {
+            roblox_user_id=player.UserId,
+            username=player.Name,
+            reason=reason,
+            violation_action=action or "warn"
+        })
+    end)
+    if not ok then
+        warn("[ROCON] 경고 기록 저장 실패:", result)
+        notify(player, "채팅 규칙 위반이 감지되었습니다.")
     end
 end
 local function onPlayer(player)
