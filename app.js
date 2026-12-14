@@ -265,9 +265,26 @@ local function executeCommands()
                 handled = true
             elseif command.command_type == "announce" then
                 local message = tostring(command.payload and command.payload.message or "")
-                local targets = Players:GetPlayers()
-                if message ~= "" and #targets > 0 then
-                    for _, target in ipairs(targets) do notify(target, message, settings.notice_title_announcement or "게임 공지", "announcement") end
+                if message ~= "" then
+                    local payload = command.payload or {}
+                    local hasTargetList = type(payload.target_user_ids) == "table"
+                    local targetIds = {}
+                    for _, userId in ipairs(payload.target_user_ids or {}) do
+                        targetIds[tonumber(userId)] = true
+                    end
+                    for _, target in ipairs(Players:GetPlayers()) do
+                        if not hasTargetList or targetIds[target.UserId] then
+                            local claimOk, claim = pcall(function()
+                                return request("claim_announcement", {
+                                    command_id=command.id,
+                                    roblox_user_id=target.UserId
+                                })
+                            end)
+                            if claimOk and claim and claim.claimed then
+                                notify(target, message, settings.notice_title_announcement or "게임 공지", "announcement")
+                            end
+                        end
+                    end
                     handled = true
                 end
             else
