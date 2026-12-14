@@ -46,7 +46,7 @@ function updateAnnouncementPreview(){const value=$("announcementText").value;$("
 $("sendAnnouncement").addEventListener("click",async()=>{if(!selectedProject){notice("announcementMessage","먼저 게임을 선택하세요.","error");return}const message=$("announcementText").value.trim();if(!message){notice("announcementMessage","공지 내용을 입력하세요.","error");return}const b=$("sendAnnouncement");b.disabled=true;notice("announcementMessage","게임 서버에 공지를 전달하는 중...");try{const r=await api("broadcast_announcement",{project_id:selectedProject.id,message});$("announcementText").value="";notice("announcementMessage","명령을 대기열에 등록했습니다. 현재 감지된 접속자: "+r.online_count+"명","success");await loadConsole()}catch(e){notice("announcementMessage",e.message,"error")}finally{b.disabled=false}});
 $("projectForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("projectName").value.trim(),raw=$("placeId").value.trim(),place_id=raw?Number(raw):null;if(raw&&(!Number.isSafeInteger(place_id)||place_id<=0)){notice("projectMessage","Place ID는 양의 정수로 입력하세요.","error");return}const b=e.currentTarget.querySelector("button");b.disabled=true;notice("projectMessage","게임 등록 중...");try{const r=await api("create_project",{name,place_id});issuedKey=r.api_key;selectedProject=r.project;await loadProjects();showKey(issuedKey);nav("connect");notice("keyMessage","게임이 등록되고 API 키가 발급되었습니다.","success");$("projectName").value="";$("placeId").value=""}catch(err){notice("projectMessage",err.message,"error")}finally{b.disabled=false}});
 $("connectionProject").addEventListener("change",e=>{selectedProject=projects.find(p=>p.id===e.target.value)||null;projectOptions();$("issuedKeyPanel").hidden=true;issuedKey="";if(selectedProject)loadSettings()});
-function connectorScript(projectId){return `-- ROCON Server Connector
+function connectorScript(projectId, apiKey){return `-- ROCON Server Connector
 -- Put this normal Script in ServerScriptService.
 -- Enable Game Settings > Security > Allow HTTP Requests.
 -- Never place this key in a LocalScript or ReplicatedStorage.
@@ -54,7 +54,7 @@ function connectorScript(projectId){return `-- ROCON Server Connector
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local API_URL = "${SUPABASE_URL}/functions/v1/rocon-api"
-local API_KEY = "PASTE_YOUR_ROCON_API_KEY_HERE"
+local API_KEY = "${apiKey}"
 local PROJECT_ID = "${projectId}"
 
 local settings = {}
@@ -80,22 +80,131 @@ local function report(kind, message, player, severity)
             username=player and player.Name or "", severity=severity or "info"})
     end)
 end
-local function notify(player, message)
+local TweenService = game:GetService("TweenService")
+local function notify(player, message, title, style)
     pcall(function()
+        local playerGui = player:WaitForChild("PlayerGui", 8)
+        if not playerGui then return end
+        local old = playerGui:FindFirstChild("ROCONNotice")
+        if old then old:Destroy() end
+
+        local palette = {
+            default = {Color3.fromRGB(47, 105, 214), Color3.fromRGB(238, 244, 255), "i"},
+            warning = {Color3.fromRGB(210, 137, 45), Color3.fromRGB(255, 247, 235), "!"},
+            announcement = {Color3.fromRGB(47, 105, 214), Color3.fromRGB(238, 244, 255), "↗"},
+            success = {Color3.fromRGB(35, 145, 102), Color3.fromRGB(235, 249, 242), "✓"}
+        }
+        local colors = palette[style or "default"] or palette.default
         local gui = Instance.new("ScreenGui")
         gui.Name = "ROCONNotice"
         gui.ResetOnSpawn = false
-        local label = Instance.new("TextLabel")
-        label.Size = UDim2.new(0.6,0,0,48)
-        label.Position = UDim2.new(0.2,0,0.08,0)
-        label.BackgroundColor3 = Color3.fromRGB(22,34,50)
-        label.TextColor3 = Color3.new(1,1,1)
-        label.TextScaled = true
-        label.Font = Enum.Font.GothamMedium
-        label.Text = message
-        label.Parent = gui
-        gui.Parent = player:WaitForChild("PlayerGui",5)
-        task.delay(5,function() if gui then gui:Destroy() end end)
+        gui.DisplayOrder = 50
+        gui.IgnoreGuiInset = false
+
+        local card = Instance.new("Frame")
+        card.Name = "Card"
+        card.AnchorPoint = Vector2.new(0.5, 0)
+        card.Position = UDim2.new(0.5, 0, 0, -112)
+        card.Size = UDim2.new(1, -32, 0, 86)
+        card.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        card.BorderSizePixel = 0
+        card.Parent = gui
+        local limit = Instance.new("UISizeConstraint")
+        limit.MinSize = Vector2.new(260, 86)
+        limit.MaxSize = Vector2.new(520, 86)
+        limit.Parent = card
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 16)
+        corner.Parent = card
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = Color3.fromRGB(226, 232, 241)
+        stroke.Thickness = 1
+        stroke.Parent = card
+        local shadow = Instance.new("ImageLabel")
+        shadow.Name = "Shadow"
+        shadow.BackgroundTransparency = 1
+        shadow.Image = "rbxassetid://6014261993"
+        shadow.ImageColor3 = Color3.fromRGB(24, 39, 62)
+        shadow.ImageTransparency = 0.86
+        shadow.ScaleType = Enum.ScaleType.Slice
+        shadow.SliceCenter = Rect.new(49, 49, 450, 450)
+        shadow.Size = UDim2.new(1, 28, 1, 28)
+        shadow.Position = UDim2.new(0, -14, 0, -12)
+        shadow.ZIndex = 0
+        shadow.Parent = card
+        local accent = Instance.new("Frame")
+        accent.Size = UDim2.new(0, 4, 1, -24)
+        accent.Position = UDim2.new(0, 0, 0, 12)
+        accent.BackgroundColor3 = colors[1]
+        accent.BorderSizePixel = 0
+        accent.Parent = card
+        local accentCorner = Instance.new("UICorner")
+        accentCorner.CornerRadius = UDim.new(1, 0)
+        accentCorner.Parent = accent
+        local icon = Instance.new("TextLabel")
+        icon.Size = UDim2.new(0, 38, 0, 38)
+        icon.Position = UDim2.new(0, 17, 0, 24)
+        icon.BackgroundColor3 = colors[2]
+        icon.TextColor3 = colors[1]
+        icon.Text = colors[3]
+        icon.Font = Enum.Font.GothamBold
+        icon.TextSize = 18
+        icon.Parent = card
+        Instance.new("UICorner", icon).CornerRadius = UDim.new(0, 12)
+        local titleLabel = Instance.new("TextLabel")
+        titleLabel.BackgroundTransparency = 1
+        titleLabel.Position = UDim2.new(0, 68, 0, 15)
+        titleLabel.Size = UDim2.new(1, -86, 0, 19)
+        titleLabel.Font = Enum.Font.GothamBold
+        titleLabel.TextSize = 13
+        titleLabel.TextColor3 = Color3.fromRGB(31, 45, 66)
+        titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+        titleLabel.Text = title or "ROCON 알림"
+        titleLabel.Parent = card
+        local body = Instance.new("TextLabel")
+        body.BackgroundTransparency = 1
+        body.Position = UDim2.new(0, 68, 0, 37)
+        body.Size = UDim2.new(1, -86, 0, 34)
+        body.Font = Enum.Font.Gotham
+        body.TextSize = 12
+        body.TextColor3 = Color3.fromRGB(94, 108, 128)
+        body.TextWrapped = true
+        body.TextTruncate = Enum.TextTruncate.AtEnd
+        body.TextXAlignment = Enum.TextXAlignment.Left
+        body.TextYAlignment = Enum.TextYAlignment.Top
+        body.Text = tostring(message)
+        body.Parent = card
+        local bar = Instance.new("Frame")
+        bar.AnchorPoint = Vector2.new(0, 1)
+        bar.Position = UDim2.new(0, 68, 1, -8)
+        bar.Size = UDim2.new(1, -84, 0, 3)
+        bar.BackgroundColor3 = Color3.fromRGB(237, 241, 247)
+        bar.BorderSizePixel = 0
+        bar.Parent = card
+        Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
+        local progress = Instance.new("Frame")
+        progress.Size = UDim2.new(1, 0, 1, 0)
+        progress.BackgroundColor3 = colors[1]
+        progress.BorderSizePixel = 0
+        progress.Parent = bar
+        Instance.new("UICorner", progress).CornerRadius = UDim.new(1, 0)
+
+        gui.Parent = playerGui
+        TweenService:Create(card, TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+            Position = UDim2.new(0.5, 0, 0, 18)
+        }):Play()
+        TweenService:Create(progress, TweenInfo.new(5.2, Enum.EasingStyle.Linear), {
+            Size = UDim2.new(0, 0, 1, 0)
+        }):Play()
+        task.delay(5.2, function()
+            if gui.Parent then
+                TweenService:Create(card, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+                    Position = UDim2.new(0.5, 0, 0, -112)
+                }):Play()
+                task.wait(0.3)
+                if gui.Parent then gui:Destroy() end
+            end
+        end)
     end)
 end
 local function refreshSettings()
@@ -116,7 +225,7 @@ local function executeCommands()
                 local message = tostring(command.payload and command.payload.message or "")
                 local targets = Players:GetPlayers()
                 if message ~= "" and #targets > 0 then
-                    for _, target in ipairs(targets) do notify(target, "[게임 공지] "..message) end
+                    for _, target in ipairs(targets) do notify(target, message, "게임 공지", "announcement") end
                     handled = true
                 end
             else
@@ -128,7 +237,7 @@ local function executeCommands()
                     handled = true
                 elseif player then
                     if command.command_type == "warn" then
-                        notify(player, "ROCON 경고: "..tostring(command.reason))
+                        notify(player, tostring(command.reason or "운영 규칙을 확인해 주세요."), "운영 경고", "warning")
                         handled = true
                     elseif command.command_type == "kick" then
                         player:Kick("ROCON 운영 조치: "..tostring(command.reason))
@@ -184,7 +293,7 @@ local function onPlayer(player)
         player:Kick("계정 생성 후 "..tostring(minAge).."일이 지나야 입장할 수 있습니다.")
         return
     end
-    if settings.welcome_enabled and tostring(settings.welcome_message or "") ~= "" then notify(player, tostring(settings.welcome_message):sub(1,180)) end
+    if settings.welcome_enabled and tostring(settings.welcome_message or "") ~= "" then notify(player, tostring(settings.welcome_message):sub(1,180), "환영합니다", "success") end
     player.Chatted:Connect(function(message)
         if not settings.moderation_enabled and not settings.spam_enabled then return end
         local lower = string.lower(message)
@@ -240,7 +349,7 @@ task.spawn(function()
 end)
 print("[ROCON] Connector started for project ${projectId}")
 `}
-function showKey(key){issuedKey=key;$("apiKeyValue").textContent=key;$("scriptValue").textContent=connectorScript(selectedProject.id);$("issuedKeyPanel").hidden=false}
+function showKey(key){issuedKey=key;$("apiKeyValue").textContent=key;$("scriptValue").textContent=connectorScript(selectedProject.id,key);$("issuedKeyPanel").hidden=false}
 $("openDeleteProject").addEventListener("click",()=>{
   if(!selectedProject)return;
   $("deleteProjectSummary").textContent=selectedProject.name+" · "+(selectedProject.place_id?"Place ID "+selectedProject.place_id:"Place ID 미등록");
