@@ -4,7 +4,7 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_iy5gzAfji-A37-jrTc2Blw_0vWMDumm";
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
 let projects=[],selectedProject=null,settings={},consoleData={online_players:[],players:[],events:[],pending_commands:0},issuedKey="";
-const names={overview:"대시보드",players:"플레이어",broadcast:"서버 공지",server:"서버 제어",automation:"자동화 규칙",activity:"활동 기록",connect:"게임 연결"};
+const names={overview:"대시보드",players:"플레이어",broadcast:"서버 공지",server:"서버 제어",automation:"자동화 규칙",notifications:"인게임 UI 디자인",activity:"활동 기록",connect:"게임 연결"};
 async function api(action,payload={}){const {data,error}=await supabase.functions.invoke("rocon-api",{body:{action,...payload}});if(error){let msg=error.message||"요청에 실패했습니다.";try{const b=await error.context?.json?.();msg=b?.error||msg}catch{}throw new Error(msg)}if(data?.error)throw new Error(data.error);return data}
 function notice(id,msg,kind=""){const el=$(id);if(el){el.textContent=msg;el.className="notice "+kind}}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -15,9 +15,24 @@ document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",(
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>nav(b.dataset.goto)));
 $("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 document.addEventListener("click",e=>{if(innerWidth<=700&&!$("sidebar").contains(e.target)&&!$("menuToggle").contains(e.target))$("sidebar").classList.remove("open")});
-function projectOptions(){const opts='<option value="">프로젝트 선택</option>'+projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");$("globalProject").innerHTML=opts;$("connectionProject").innerHTML=opts;$("globalProject").value=selectedProject?.id||"";$("connectionProject").value=selectedProject?.id||"";["playersProjectName","automationProjectName","activityProjectName","broadcastProjectName","serverProjectName"].forEach(id=>$(id).textContent=selectedProject?.name||"프로젝트 선택 필요");$("projectDangerZone").hidden=!selectedProject}
+function projectOptions(){const opts='<option value="">프로젝트 선택</option>'+projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");$("globalProject").innerHTML=opts;$("connectionProject").innerHTML=opts;$("globalProject").value=selectedProject?.id||"";$("connectionProject").value=selectedProject?.id||"";["playersProjectName","automationProjectName","activityProjectName","broadcastProjectName","serverProjectName","noticeProjectLabel"].forEach(id=>$(id).textContent=selectedProject?.name||"프로젝트 선택 필요");$("projectDangerZone").hidden=!selectedProject}
 async function loadProjects(){const r=await api("list_projects");projects=r.projects||[];if(!selectedProject||!projects.some(p=>p.id===selectedProject.id))selectedProject=projects[0]||null;projectOptions();$("emptyWelcome").hidden=projects.length>0;$("overviewContent").hidden=!projects.length;if(selectedProject){await Promise.all([loadSettings(),loadConsole()])}else{settings={};consoleData={online_players:[],players:[],events:[],pending_commands:0};renderOverview();renderPlayers();renderEvents()}}
-async function loadSettings(){if(!selectedProject)return;const r=await api("get_project_settings",{project_id:selectedProject.id});settings=r.settings?.settings||{};$("moderationEnabled").checked=!!settings.moderation_enabled;$("forbiddenWords").value=(settings.forbidden_words||[]).join("\n");$("chatAction").value=settings.chat_action||"warn";$("spamEnabled").checked=!!settings.spam_enabled;$("spamCount").value=settings.spam_count||4;$("spamWindow").value=settings.spam_window||8;$("warningsEnabled").checked=!!settings.warnings_enabled;$("warningLimit").value=settings.warning_limit||3;$("warningAction").value=settings.warning_action||"kick";$("welcomeEnabled").checked=!!settings.welcome_enabled;$("welcomeMessage").value=settings.welcome_message||"";$("maintenanceEnabled").checked=!!settings.maintenance_enabled;$("maintenanceMessage").value=settings.maintenance_message||"현재 게임 점검 중입니다.";$("allowlistEnabled").checked=!!settings.allowlist_enabled;$("allowlistUserIds").value=(settings.allowlist_user_ids||[]).join("\n");$("minAccountAge").value=Number(settings.min_account_age_days||0);renderOverview()}
+async function loadSettings(){if(!selectedProject)return;const r=await api("get_project_settings",{project_id:selectedProject.id});settings=r.settings?.settings||{};$("moderationEnabled").checked=!!settings.moderation_enabled;$("forbiddenWords").value=(settings.forbidden_words||[]).join("\n");$("chatAction").value=settings.chat_action||"warn";$("spamEnabled").checked=!!settings.spam_enabled;$("spamCount").value=settings.spam_count||4;$("spamWindow").value=settings.spam_window||8;$("warningsEnabled").checked=!!settings.warnings_enabled;$("warningLimit").value=settings.warning_limit||3;$("warningAction").value=settings.warning_action||"kick";$("welcomeEnabled").checked=!!settings.welcome_enabled;$("welcomeMessage").value=settings.welcome_message||"";$("maintenanceEnabled").checked=!!settings.maintenance_enabled;$("maintenanceMessage").value=settings.maintenance_message||"현재 게임 점검 중입니다.";$("allowlistEnabled").checked=!!settings.allowlist_enabled;$("allowlistUserIds").value=(settings.allowlist_user_ids||[]).join("\n");$("minAccountAge").value=Number(settings.min_account_age_days||0);
+$("joinNoticeEnabled").checked=!!settings.join_notice_enabled;$("leaveNoticeEnabled").checked=!!settings.leave_notice_enabled;
+$("joinNoticeMessage").value=settings.join_notice_message||"{player}님이 게임에 입장했습니다.";
+$("leaveNoticeMessage").value=settings.leave_notice_message||"{player}님이 게임에서 퇴장했습니다.";
+$("chatCooldownEnabled").checked=!!settings.chat_cooldown_enabled;$("chatCooldownSeconds").value=Number(settings.chat_cooldown_seconds||3);
+$("capsFilterEnabled").checked=!!settings.caps_filter_enabled;$("capsThreshold").value=Number(settings.caps_threshold||75);
+$("repeatCharEnabled").checked=!!settings.repeat_char_enabled;$("repeatCharLimit").value=Number(settings.repeat_char_limit||6);
+$("linkFilterEnabled").checked=!!settings.link_filter_enabled;
+$("maxLengthEnabled").checked=!!settings.max_length_enabled;$("maxMessageLength").value=Number(settings.max_message_length||180);
+$("duplicateMessageEnabled").checked=!!settings.duplicate_message_enabled;$("duplicateCount").value=Number(settings.duplicate_count||4);
+$("noticeTheme").value=settings.notice_theme||"clean";$("noticePosition").value=settings.notice_position||"top-center";$("noticeAnimation").value=settings.notice_animation||"slide";
+$("noticeDuration").value=String(settings.notice_duration||5);$("noticeAccent").value=settings.notice_accent||"#3169d5";
+$("noticeShowIcon").checked=settings.notice_show_icon!==false;$("noticeShowProgress").checked=settings.notice_show_progress!==false;
+$("noticeCompact").checked=!!settings.notice_compact;$("noticeTitleAnnouncement").value=settings.notice_title_announcement||"게임 공지";
+$("noticeTitleWarning").value=settings.notice_title_warning||"운영 경고";$("noticeTitleWelcome").value=settings.notice_title_welcome||"환영합니다";
+renderNoticePreview();renderOverview()}
 async function loadConsole(){if(!selectedProject)return;try{consoleData=await api("get_console_data",{project_id:selectedProject.id});selectedProject.connection_status=consoleData.connection_status||selectedProject.connection_status;selectedProject.last_connected_at=consoleData.last_connected_at||selectedProject.last_connected_at;renderOverview();renderPlayers();renderEvents()}catch(e){console.warn(e)}}
 function renderOverview(){if(!selectedProject)return;$("overviewSubtitle").textContent=selectedProject.name+" 운영 현황";$("statOnline").textContent=consoleData.online_players?.length||0;$("statPlayers").textContent=consoleData.players?.length||0;$("statEvents").textContent=(consoleData.events||[]).filter(e=>Date.now()-new Date(e.created_at).getTime()<86400000).length;$("statCommands").textContent=consoleData.pending_commands||0;const online=selectedProject.connection_status==="connected"&&Date.now()-new Date(selectedProject.last_connected_at||0).getTime()<90000;$("connectionSummary").innerHTML='<span class="status-dot '+(online?"online":"")+'"></span><b>'+(online?"게임 연결됨":"연결 대기")+'</b><small>'+(online?"게임 서버가 최근 신호를 보냈습니다.":"게임에 연결 스크립트를 설치하고 실행하세요.")+'</small>';$("enabledFeatureCount").textContent=[settings.moderation_enabled,settings.spam_enabled,settings.warnings_enabled].filter(Boolean).length+"개";$("recentEvents").innerHTML=eventMarkup((consoleData.events||[]).slice(0,6))}
 function eventMarkup(events){if(!events.length)return '<div class="empty-state">아직 게임 이벤트가 없습니다. 게임을 실행하면 접속 및 운영 기록이 여기에 표시됩니다.</div>';return events.map(e=>'<div class="event-row"><span class="event-marker '+esc(e.severity)+'"></span><div class="event-copy"><b>'+esc(e.message||e.event_type)+'</b><small>'+esc(e.username||"시스템")+(e.roblox_user_id?" · User ID "+esc(e.roblox_user_id):"")+'</small></div><span class="event-time">'+new Date(e.created_at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+'</span></div>').join("")}
@@ -36,8 +51,49 @@ function exportEvents(){const rows=[["Created At","Event Type","Severity","Usern
 $("exportPlayers").addEventListener("click",exportPlayers);$("exportEvents").addEventListener("click",exportEvents);
 async function saveServerControls(){if(!selectedProject){notice("serverControlMessage","먼저 게임을 선택하세요.","error");return}const ids=$("allowlistUserIds").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean);if(ids.some(x=>!/^\d+$/.test(x)||!Number.isSafeInteger(Number(x))||Number(x)<=0)||ids.length>100){notice("serverControlMessage","허용 목록은 숫자 Roblox User ID 최대 100개로 입력하세요.","error");return}const merged={...settings,maintenance_enabled:$("maintenanceEnabled").checked,maintenance_message:$("maintenanceMessage").value.trim().slice(0,180)||"현재 게임 점검 중입니다.",allowlist_enabled:$("allowlistEnabled").checked,allowlist_user_ids:[...new Set(ids)].map(Number),min_account_age_days:Math.max(0,Math.min(3650,Number($("minAccountAge").value)||0))};const b=$("saveServerControls");b.disabled=true;notice("serverControlMessage","서버 제어 설정 저장 중...");try{await api("update_settings",{project_id:selectedProject.id,settings:merged});settings=merged;notice("serverControlMessage","서버 제어 설정을 저장했습니다. 연결된 서버에 수 초 내 반영됩니다.","success");renderOverview()}catch(e){notice("serverControlMessage",e.message,"error")}finally{b.disabled=false}}
 $("saveServerControls").addEventListener("click",saveServerControls);
-async function saveAutomation(){if(!selectedProject){notice("automationMessage","먼저 게임을 등록하세요.","error");return}const merged={...settings,moderation_enabled:$("moderationEnabled").checked,forbidden_words:$("forbiddenWords").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean).slice(0,50),chat_action:$("chatAction").value,spam_enabled:$("spamEnabled").checked,spam_count:Math.max(2,Math.min(10,Number($("spamCount").value)||4)),spam_window:Math.max(2,Math.min(60,Number($("spamWindow").value)||8)),warnings_enabled:$("warningsEnabled").checked,warning_limit:Math.max(2,Math.min(20,Number($("warningLimit").value)||3)),warning_action:$("warningAction").value,welcome_enabled:$("welcomeEnabled").checked,welcome_message:$("welcomeMessage").value.trim().slice(0,180)};notice("automationMessage","저장 중...");try{await api("update_settings",{project_id:selectedProject.id,moderation_enabled:merged.moderation_enabled,settings:merged});settings=merged;notice("automationMessage","운영 규칙을 저장했습니다.","success");renderOverview()}catch(e){notice("automationMessage",e.message,"error")}}
+async function saveAutomation(){if(!selectedProject){notice("automationMessage","먼저 게임을 등록하세요.","error");return}const merged={...settings,moderation_enabled:$("moderationEnabled").checked,forbidden_words:$("forbiddenWords").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean).slice(0,50),chat_action:$("chatAction").value,spam_enabled:$("spamEnabled").checked,spam_count:Math.max(2,Math.min(10,Number($("spamCount").value)||4)),spam_window:Math.max(2,Math.min(60,Number($("spamWindow").value)||8)),warnings_enabled:$("warningsEnabled").checked,warning_limit:Math.max(2,Math.min(20,Number($("warningLimit").value)||3)),warning_action:$("warningAction").value,welcome_enabled:$("welcomeEnabled").checked,welcome_message:$("welcomeMessage").value.trim().slice(0,180),
+join_notice_enabled:$("joinNoticeEnabled").checked,leave_notice_enabled:$("leaveNoticeEnabled").checked,
+join_notice_message:$("joinNoticeMessage").value.trim().slice(0,120),leave_notice_message:$("leaveNoticeMessage").value.trim().slice(0,120),
+chat_cooldown_enabled:$("chatCooldownEnabled").checked,chat_cooldown_seconds:Math.max(1,Math.min(30,Number($("chatCooldownSeconds").value)||3)),
+caps_filter_enabled:$("capsFilterEnabled").checked,caps_threshold:Math.max(50,Math.min(100,Number($("capsThreshold").value)||75)),
+repeat_char_enabled:$("repeatCharEnabled").checked,repeat_char_limit:Math.max(4,Math.min(20,Number($("repeatCharLimit").value)||6)),
+link_filter_enabled:$("linkFilterEnabled").checked,max_length_enabled:$("maxLengthEnabled").checked,
+max_message_length:Math.max(50,Math.min(500,Number($("maxMessageLength").value)||180)),
+duplicate_message_enabled:$("duplicateMessageEnabled").checked,duplicate_count:Math.max(2,Math.min(10,Number($("duplicateCount").value)||4))};notice("automationMessage","저장 중...");try{await api("update_settings",{project_id:selectedProject.id,moderation_enabled:merged.moderation_enabled,settings:merged});settings=merged;notice("automationMessage","운영 규칙을 저장했습니다.","success");renderOverview()}catch(e){notice("automationMessage",e.message,"error")}}
 $("saveAutomation").addEventListener("click",saveAutomation);
+function renderNoticePreview(){
+ const type=$("noticePreviewType")?.value||"announcement";
+ const theme=$("noticeTheme")?.value||"clean",position=$("noticePosition")?.value||"top-center";
+ const accent=$("noticeAccent")?.value||"#3169d5";
+ const title=type==="warning"?$("noticeTitleWarning").value||"운영 경고":type==="welcome"?$("noticeTitleWelcome").value||"환영합니다":"게임 공지";
+ const card=$("noticePreviewCard");if(!card)return;
+ card.dataset.theme=theme;card.dataset.position=position;card.style.setProperty("--notice-accent",accent);
+ card.classList.toggle("compact",$("noticeCompact").checked);
+ $("noticePreviewTitle").textContent=title;
+ $("noticePreviewBody").textContent=type==="warning"?"운영 규칙을 확인해 주세요. 동일한 문제가 반복되면 추가 조치가 적용될 수 있습니다.":type==="welcome"?"게임에 오신 것을 환영합니다! 즐거운 시간 보내세요.":"서버 점검이 예정되어 있습니다. 잠시 후 일부 기능이 제한될 수 있습니다.";
+ $("noticePreviewIcon").hidden=!$("noticeShowIcon").checked;
+ $("noticePreviewProgress").hidden=!$("noticeShowProgress").checked;
+ card.dataset.animation=$("noticeAnimation").value;
+ card.dataset.duration=$("noticeDuration").value;
+}
+["noticeTheme","noticePosition","noticeAnimation","noticeDuration","noticeAccent","noticeShowIcon","noticeShowProgress","noticeCompact","noticeTitleAnnouncement","noticeTitleWarning","noticeTitleWelcome","noticePreviewType"].forEach(id=>$(id).addEventListener("input",renderNoticePreview));
+$("noticePreviewType").addEventListener("change",renderNoticePreview);
+async function saveNoticeSettings(){
+ if(!selectedProject){notice("noticeDesignMessage","먼저 게임을 선택하세요.","error");return}
+ const merged={...settings,notice_theme:$("noticeTheme").value,notice_position:$("noticePosition").value,
+ notice_animation:$("noticeAnimation").value,notice_duration:Math.max(3,Math.min(12,Number($("noticeDuration").value)||5)),
+ notice_accent:$("noticeAccent").value,notice_show_icon:$("noticeShowIcon").checked,
+ notice_show_progress:$("noticeShowProgress").checked,notice_compact:$("noticeCompact").checked,
+ notice_title_announcement:$("noticeTitleAnnouncement").value.trim().slice(0,32)||"게임 공지",
+ notice_title_warning:$("noticeTitleWarning").value.trim().slice(0,32)||"운영 경고",
+ notice_title_welcome:$("noticeTitleWelcome").value.trim().slice(0,32)||"환영합니다"};
+ const b=$("saveNoticeSettings");b.disabled=true;notice("noticeDesignMessage","디자인 설정 저장 중...");
+ try{await api("update_settings",{project_id:selectedProject.id,settings:merged});settings=merged;notice("noticeDesignMessage","인게임 UI 디자인을 저장했습니다. 연결된 게임 서버에 반영됩니다.","success")}
+ catch(e){notice("noticeDesignMessage",e.message,"error")}finally{b.disabled=false}
+}
+$("saveNoticeSettings").addEventListener("click",saveNoticeSettings);
+$("previewNoticeButton").addEventListener("click",()=>{const card=$("noticePreviewCard");card.classList.remove("preview-play");void card.offsetWidth;card.classList.add("preview-play")});
+
 $("playerSearch").addEventListener("input",renderPlayers);$("activitySearch").addEventListener("input",renderEvents);$("activityType").addEventListener("change",renderEvents);$("refreshData").addEventListener("click",()=>loadConsole());
 $("globalProject").addEventListener("change",async e=>{selectedProject=projects.find(p=>p.id===e.target.value)||null;projectOptions();if(selectedProject){await Promise.all([loadSettings(),loadConsole()])}else{settings={};consoleData={online_players:[],players:[],events:[],pending_commands:0};renderOverview();renderPlayers();renderEvents()}});
 $("addProjectTop").addEventListener("click",()=>nav("connect"));
@@ -61,6 +117,7 @@ local settings = {}
 local settingsLoaded = false
 local recentMessages = {}
 local warningCounts = {}
+local lastChatAt = {}
 local processedCommands = {}
 local function request(action, data)
     data = data or {}
@@ -85,124 +142,85 @@ local function notify(player, message, title, style)
     pcall(function()
         local playerGui = player:WaitForChild("PlayerGui", 8)
         if not playerGui then return end
-        local old = playerGui:FindFirstChild("ROCONNotice")
-        if old then old:Destroy() end
-
-        local palette = {
-            default = {Color3.fromRGB(47, 105, 214), Color3.fromRGB(238, 244, 255), "i"},
-            warning = {Color3.fromRGB(210, 137, 45), Color3.fromRGB(255, 247, 235), "!"},
-            announcement = {Color3.fromRGB(47, 105, 214), Color3.fromRGB(238, 244, 255), "↗"},
-            success = {Color3.fromRGB(35, 145, 102), Color3.fromRGB(235, 249, 242), "✓"}
-        }
-        local colors = palette[style or "default"] or palette.default
         local gui = Instance.new("ScreenGui")
-        gui.Name = "ROCONNotice"
+        gui.Name = "ROCONNotice_" .. tostring(math.floor(os.clock()*1000))
         gui.ResetOnSpawn = false
         gui.DisplayOrder = 50
         gui.IgnoreGuiInset = false
-
-        local card = Instance.new("Frame")
-        card.Name = "Card"
-        card.AnchorPoint = Vector2.new(0.5, 0)
-        card.Position = UDim2.new(0.5, 0, 0, -112)
-        card.Size = UDim2.new(1, -32, 0, 86)
-        card.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-        card.BorderSizePixel = 0
-        card.Parent = gui
-        local limit = Instance.new("UISizeConstraint")
-        limit.MinSize = Vector2.new(260, 86)
-        limit.MaxSize = Vector2.new(520, 86)
-        limit.Parent = card
-        local corner = Instance.new("UICorner")
-        corner.CornerRadius = UDim.new(0, 16)
-        corner.Parent = card
-        local stroke = Instance.new("UIStroke")
-        stroke.Color = Color3.fromRGB(226, 232, 241)
-        stroke.Thickness = 1
-        stroke.Parent = card
-        local shadow = Instance.new("ImageLabel")
-        shadow.Name = "Shadow"
-        shadow.BackgroundTransparency = 1
-        shadow.Image = "rbxassetid://6014261993"
-        shadow.ImageColor3 = Color3.fromRGB(24, 39, 62)
-        shadow.ImageTransparency = 0.86
-        shadow.ScaleType = Enum.ScaleType.Slice
-        shadow.SliceCenter = Rect.new(49, 49, 450, 450)
-        shadow.Size = UDim2.new(1, 28, 1, 28)
-        shadow.Position = UDim2.new(0, -14, 0, -12)
-        shadow.ZIndex = 0
-        shadow.Parent = card
-        local accent = Instance.new("Frame")
-        accent.Size = UDim2.new(0, 4, 1, -24)
-        accent.Position = UDim2.new(0, 0, 0, 12)
-        accent.BackgroundColor3 = colors[1]
-        accent.BorderSizePixel = 0
-        accent.Parent = card
-        local accentCorner = Instance.new("UICorner")
-        accentCorner.CornerRadius = UDim.new(1, 0)
-        accentCorner.Parent = accent
-        local icon = Instance.new("TextLabel")
-        icon.Size = UDim2.new(0, 38, 0, 38)
-        icon.Position = UDim2.new(0, 17, 0, 24)
-        icon.BackgroundColor3 = colors[2]
-        icon.TextColor3 = colors[1]
-        icon.Text = colors[3]
-        icon.Font = Enum.Font.GothamBold
-        icon.TextSize = 18
-        icon.Parent = card
-        Instance.new("UICorner", icon).CornerRadius = UDim.new(0, 12)
-        local titleLabel = Instance.new("TextLabel")
-        titleLabel.BackgroundTransparency = 1
-        titleLabel.Position = UDim2.new(0, 68, 0, 15)
-        titleLabel.Size = UDim2.new(1, -86, 0, 19)
-        titleLabel.Font = Enum.Font.GothamBold
-        titleLabel.TextSize = 13
-        titleLabel.TextColor3 = Color3.fromRGB(31, 45, 66)
-        titleLabel.TextXAlignment = Enum.TextXAlignment.Left
-        titleLabel.Text = title or "ROCON 알림"
-        titleLabel.Parent = card
-        local body = Instance.new("TextLabel")
-        body.BackgroundTransparency = 1
-        body.Position = UDim2.new(0, 68, 0, 37)
-        body.Size = UDim2.new(1, -86, 0, 34)
-        body.Font = Enum.Font.Gotham
-        body.TextSize = 12
-        body.TextColor3 = Color3.fromRGB(94, 108, 128)
-        body.TextWrapped = true
-        body.TextTruncate = Enum.TextTruncate.AtEnd
-        body.TextXAlignment = Enum.TextXAlignment.Left
-        body.TextYAlignment = Enum.TextYAlignment.Top
-        body.Text = tostring(message)
-        body.Parent = card
-        local bar = Instance.new("Frame")
-        bar.AnchorPoint = Vector2.new(0, 1)
-        bar.Position = UDim2.new(0, 68, 1, -8)
-        bar.Size = UDim2.new(1, -84, 0, 3)
-        bar.BackgroundColor3 = Color3.fromRGB(237, 241, 247)
-        bar.BorderSizePixel = 0
-        bar.Parent = card
-        Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
-        local progress = Instance.new("Frame")
-        progress.Size = UDim2.new(1, 0, 1, 0)
-        progress.BackgroundColor3 = colors[1]
-        progress.BorderSizePixel = 0
-        progress.Parent = bar
-        Instance.new("UICorner", progress).CornerRadius = UDim.new(1, 0)
-
-        gui.Parent = playerGui
-        TweenService:Create(card, TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-            Position = UDim2.new(0.5, 0, 0, 18)
-        }):Play()
-        TweenService:Create(progress, TweenInfo.new(5.2, Enum.EasingStyle.Linear), {
-            Size = UDim2.new(0, 0, 1, 0)
-        }):Play()
-        task.delay(5.2, function()
+        local themes = {
+            clean = {Color3.fromRGB(255,255,255), Color3.fromRGB(30,42,60), Color3.fromRGB(235,240,247), 0},
+            dark = {Color3.fromRGB(23,31,45), Color3.fromRGB(245,248,252), Color3.fromRGB(54,66,84), 0},
+            glass = {Color3.fromRGB(245,248,255), Color3.fromRGB(31,45,66), Color3.fromRGB(255,255,255), 0.08},
+            minimal = {Color3.fromRGB(255,255,255), Color3.fromRGB(45,55,72), Color3.fromRGB(255,255,255), 0}
+        }
+        local theme = themes[tostring(settings.notice_theme or "clean")] or themes.clean
+        local baseAccent = style == "warning" and Color3.fromRGB(210,137,45)
+            or style == "success" and Color3.fromRGB(35,145,102)
+            or Color3.fromRGB(47,105,214)
+        local hex = tostring(settings.notice_accent or "")
+        if hex:match("^#%x%x%x%x%x%x$") then
+            local r=tonumber(hex:sub(2,3),16);local g=tonumber(hex:sub(4,5),16);local b=tonumber(hex:sub(6,7),16)
+            baseAccent=Color3.fromRGB(r,g,b)
+        end
+        local position = tostring(settings.notice_position or "top-center")
+        local anchor,shown,hidden
+        if position == "top-right" then
+            anchor=Vector2.new(1,0);shown=UDim2.new(1,-18,0,18);hidden=UDim2.new(1,560,0,18)
+        elseif position == "bottom-center" then
+            anchor=Vector2.new(0.5,1);shown=UDim2.new(0.5,0,1,-18);hidden=UDim2.new(0.5,0,1,120)
+        else
+            anchor=Vector2.new(0.5,0);shown=UDim2.new(0.5,0,0,18);hidden=UDim2.new(0.5,0,0,-120)
+        end
+        local compact=settings.notice_compact==true
+        local height=compact and 64 or 86
+        local card=Instance.new("Frame")
+        card.Name="Card";card.AnchorPoint=anchor;card.Position=hidden
+        card.Size=UDim2.new(1,-32,0,height);card.BackgroundColor3=theme[1]
+        card.BackgroundTransparency=theme[4];card.BorderSizePixel=0;card.Parent=gui
+        local limit=Instance.new("UISizeConstraint");limit.MinSize=Vector2.new(250,height);limit.MaxSize=Vector2.new(520,height);limit.Parent=card
+        Instance.new("UICorner",card).CornerRadius=UDim.new(0,16)
+        local stroke=Instance.new("UIStroke",card);stroke.Color=theme[3];stroke.Thickness=1
+        local accent=Instance.new("Frame");accent.Size=UDim2.new(0,4,1,-22);accent.Position=UDim2.new(0,0,0,11)
+        accent.BackgroundColor3=baseAccent;accent.BorderSizePixel=0;accent.Parent=card
+        Instance.new("UICorner",accent).CornerRadius=UDim.new(1,0)
+        local showIcon=settings.notice_show_icon~=false
+        local left=showIcon and 66 or 18
+        if showIcon then
+            local icon=Instance.new("TextLabel");icon.Size=UDim2.new(0,36,0,36);icon.Position=UDim2.new(0,16,0.5,-18)
+            icon.BackgroundColor3=baseAccent:Lerp(Color3.new(1,1,1),0.86);icon.TextColor3=baseAccent
+            icon.Text=style=="warning" and "!" or style=="success" and "✓" or "↗"
+            icon.Font=Enum.Font.GothamBold;icon.TextSize=18;icon.Parent=card
+            Instance.new("UICorner",icon).CornerRadius=UDim.new(0,11)
+        end
+        local titleText=title or (style=="warning" and settings.notice_title_warning or style=="success" and settings.notice_title_welcome or settings.notice_title_announcement) or "ROCON 알림"
+        local titleLabel=Instance.new("TextLabel");titleLabel.BackgroundTransparency=1
+        titleLabel.Position=UDim2.new(0,left,0,compact and 10 or 14);titleLabel.Size=UDim2.new(1,-left-18,0,18)
+        titleLabel.Font=Enum.Font.GothamBold;titleLabel.TextSize=13;titleLabel.TextColor3=theme[2]
+        titleLabel.TextXAlignment=Enum.TextXAlignment.Left;titleLabel.Text=titleText;titleLabel.Parent=card
+        local body=Instance.new("TextLabel");body.BackgroundTransparency=1
+        body.Position=UDim2.new(0,left,0,compact and 30 or 36);body.Size=UDim2.new(1,-left-18,0,compact and 25 or 36)
+        body.Font=Enum.Font.Gotham;body.TextSize=12;body.TextColor3=theme[2]:Lerp(Color3.fromRGB(130,140,155),0.42)
+        body.TextWrapped=true;body.TextTruncate=Enum.TextTruncate.AtEnd;body.TextXAlignment=Enum.TextXAlignment.Left
+        body.TextYAlignment=Enum.TextYAlignment.Top;body.Text=tostring(message);body.Parent=card
+        local duration=math.max(3,math.min(12,tonumber(settings.notice_duration) or 5))
+        if settings.notice_show_progress~=false then
+            local bar=Instance.new("Frame");bar.AnchorPoint=Vector2.new(0,1);bar.Position=UDim2.new(0,left,1,-7)
+            bar.Size=UDim2.new(1,-left-18,0,3);bar.BackgroundColor3=theme[3];bar.BorderSizePixel=0;bar.Parent=card
+            Instance.new("UICorner",bar).CornerRadius=UDim.new(1,0)
+            local progress=Instance.new("Frame");progress.Size=UDim2.new(1,0,1,0);progress.BackgroundColor3=baseAccent
+            progress.BorderSizePixel=0;progress.Parent=bar;Instance.new("UICorner",progress).CornerRadius=UDim.new(1,0)
+            TweenService:Create(progress,TweenInfo.new(duration,Enum.EasingStyle.Linear),{Size=UDim2.new(0,0,1,0)}):Play()
+        end
+        gui.Parent=playerGui
+        local animation=tostring(settings.notice_animation or "slide")
+        if animation=="fade" then card.BackgroundTransparency=1;TweenService:Create(card,TweenInfo.new(0.3),{BackgroundTransparency=theme[4]}):Play()
+        elseif animation=="pop" then card.Size=UDim2.new(1,-48,0,height-8);TweenService:Create(card,TweenInfo.new(0.32,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=shown,Size=UDim2.new(1,-32,0,height)}):Play()
+        else TweenService:Create(card,TweenInfo.new(0.38,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Position=shown}):Play() end
+        task.delay(duration,function()
             if gui.Parent then
-                TweenService:Create(card, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-                    Position = UDim2.new(0.5, 0, 0, -112)
-                }):Play()
-                task.wait(0.3)
-                if gui.Parent then gui:Destroy() end
+                if animation=="fade" then TweenService:Create(card,TweenInfo.new(0.24),{BackgroundTransparency=1}):Play()
+                else TweenService:Create(card,TweenInfo.new(0.26,Enum.EasingStyle.Quad,Enum.EasingDirection.In),{Position=hidden}):Play() end
+                task.wait(0.3);if gui.Parent then gui:Destroy() end
             end
         end)
     end)
@@ -225,7 +243,7 @@ local function executeCommands()
                 local message = tostring(command.payload and command.payload.message or "")
                 local targets = Players:GetPlayers()
                 if message ~= "" and #targets > 0 then
-                    for _, target in ipairs(targets) do notify(target, message, "게임 공지", "announcement") end
+                    for _, target in ipairs(targets) do notify(target, message, settings.notice_title_announcement or "게임 공지", "announcement") end
                     handled = true
                 end
             else
@@ -237,7 +255,7 @@ local function executeCommands()
                     handled = true
                 elseif player then
                     if command.command_type == "warn" then
-                        notify(player, tostring(command.reason or "운영 규칙을 확인해 주세요."), "운영 경고", "warning")
+                        notify(player, tostring(command.reason or "운영 규칙을 확인해 주세요."), settings.notice_title_warning or "운영 경고", "warning")
                         handled = true
                     elseif command.command_type == "kick" then
                         player:Kick("ROCON 운영 조치: "..tostring(command.reason))
@@ -293,7 +311,11 @@ local function onPlayer(player)
         player:Kick("계정 생성 후 "..tostring(minAge).."일이 지나야 입장할 수 있습니다.")
         return
     end
-    if settings.welcome_enabled and tostring(settings.welcome_message or "") ~= "" then notify(player, tostring(settings.welcome_message):sub(1,180), "환영합니다", "success") end
+    if settings.welcome_enabled and tostring(settings.welcome_message or "") ~= "" then notify(player, tostring(settings.welcome_message):sub(1,180), settings.notice_title_welcome or "환영합니다", "success") end
+    if settings.join_notice_enabled then
+        local joinText=tostring(settings.join_notice_message or "{player}님이 게임에 입장했습니다."):gsub("{player}",player.Name)
+        for _, target in ipairs(Players:GetPlayers()) do notify(target,joinText,"플레이어 입장","default") end
+    end
     player.Chatted:Connect(function(message)
         if not settings.moderation_enabled and not settings.spam_enabled then return end
         local lower = string.lower(message)
@@ -303,6 +325,51 @@ local function onPlayer(player)
                     handleViolation(player, "금칙어 감지", settings.chat_action or "warn")
                     return
                 end
+            end
+        end
+        local now = os.clock()
+        if settings.chat_cooldown_enabled then
+            local previous=lastChatAt[player.UserId] or 0
+            if now-previous < math.max(1,tonumber(settings.chat_cooldown_seconds) or 3) then
+                handleViolation(player,"채팅 입력 간격 제한 위반",settings.chat_action or "warn")
+                lastChatAt[player.UserId]=now
+                return
+            end
+            lastChatAt[player.UserId]=now
+        end
+        if settings.caps_filter_enabled and #message>=8 then
+            local letters=0;local upper=0
+            for c in message:gmatch("%a") do letters+=1;if c==string.upper(c) then upper+=1 end end
+            local ratio=letters>0 and (upper/letters*100) or 0
+            if ratio >= math.max(50,tonumber(settings.caps_threshold) or 75) then
+                handleViolation(player,"과도한 대문자 채팅 감지",settings.chat_action or "warn");return
+            end
+        end
+        if settings.repeat_char_enabled then
+            local limit=math.max(4,tonumber(settings.repeat_char_limit) or 6)
+            local repeated=false;local last="";local run=0
+            for _,codepoint in utf8.codes(message) do
+                local ch=utf8.char(codepoint)
+                if ch==last then run+=1 else last=ch;run=1 end
+                if run>=limit then repeated=true;break end
+            end
+            if repeated then handleViolation(player,"문자 반복 도배 감지",settings.chat_action or "warn");return end
+        end
+        if settings.link_filter_enabled and (string.find(lower,"http://",1,true) or string.find(lower,"https://",1,true) or string.find(lower,"www.",1,true)) then
+            handleViolation(player,"외부 링크 채팅 감지",settings.chat_action or "warn");return
+        end
+        if settings.max_length_enabled and #message > math.max(50,tonumber(settings.max_message_length) or 180) then
+            handleViolation(player,"채팅 길이 제한 초과",settings.chat_action or "warn");return
+        end
+        if settings.duplicate_message_enabled then
+            local duplicateState=recentMessages[player.UserId] or {items={}}
+            local duplicateCount=0
+            for _,item in ipairs(duplicateState.items) do
+                if item.text==lower and now-item.time <= (tonumber(settings.spam_window) or 8) then duplicateCount+=1 end
+            end
+            if duplicateCount >= math.max(2,tonumber(settings.duplicate_count) or 4)-1 then
+                duplicateState.items={};recentMessages[player.UserId]=duplicateState
+                handleViolation(player,"동일 메시지 반복 감지",settings.chat_action or "warn");return
             end
         end
         if settings.spam_enabled then
@@ -325,8 +392,13 @@ end
 Players.PlayerAdded:Connect(onPlayer)
 Players.PlayerRemoving:Connect(function(player)
     report("player_leave", player.Name.." 퇴장", player)
+    if settings.leave_notice_enabled then
+        local leaveText=tostring(settings.leave_notice_message or "{player}님이 게임에서 퇴장했습니다."):gsub("{player}",player.Name)
+        for _, target in ipairs(Players:GetPlayers()) do if target ~= player then notify(target,leaveText,"플레이어 퇴장","default") end end
+    end
     recentMessages[player.UserId] = nil
     warningCounts[player.UserId] = nil
+    lastChatAt[player.UserId] = nil
 end)
 for _, player in ipairs(Players:GetPlayers()) do task.spawn(onPlayer, player) end
 
