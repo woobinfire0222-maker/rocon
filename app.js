@@ -186,7 +186,7 @@ local function notify(player, message, title, style)
         else
             shown=UDim2.new(0.5,0,0,18+offset);hidden=UDim2.new(0.5,0,0,-120-offset)
         end
-        local card=Instance.new("Frame")
+        local card=Instance.new("CanvasGroup")
         card.Name="Card";card.AnchorPoint=anchor;card.Position=hidden
         card.Size=UDim2.new(1,-32,0,height);card.BackgroundColor3=theme[1]
         card.BackgroundTransparency=theme[4];card.BorderSizePixel=0;card.Parent=gui
@@ -226,13 +226,24 @@ local function notify(player, message, title, style)
         end
         gui.Parent=playerGui
         local animation=tostring(settings.notice_animation or "slide")
-        if animation=="fade" then card.BackgroundTransparency=1;TweenService:Create(card,TweenInfo.new(0.3),{BackgroundTransparency=theme[4]}):Play()
-        elseif animation=="pop" then card.Size=UDim2.new(1,-48,0,height-8);TweenService:Create(card,TweenInfo.new(0.32,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=shown,Size=UDim2.new(1,-32,0,height)}):Play()
-        else TweenService:Create(card,TweenInfo.new(0.38,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Position=shown}):Play() end
+        if animation=="fade" then
+            card.Position=shown
+            card.GroupTransparency=1
+            TweenService:Create(card,TweenInfo.new(0.3,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{GroupTransparency=0}):Play()
+        elseif animation=="pop" then
+            card.Position=shown
+            card.Size=UDim2.new(1,-48,0,height-8)
+            TweenService:Create(card,TweenInfo.new(0.32,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Size=UDim2.new(1,-32,0,height)}):Play()
+        else
+            TweenService:Create(card,TweenInfo.new(0.38,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Position=shown}):Play()
+        end
         task.delay(duration,function()
             if gui.Parent then
-                if animation=="fade" then TweenService:Create(card,TweenInfo.new(0.24),{BackgroundTransparency=1}):Play()
-                else TweenService:Create(card,TweenInfo.new(0.26,Enum.EasingStyle.Quad,Enum.EasingDirection.In),{Position=hidden}):Play() end
+                if animation=="fade" then
+                    TweenService:Create(card,TweenInfo.new(0.24,Enum.EasingStyle.Quad,Enum.EasingDirection.In),{GroupTransparency=1}):Play()
+                else
+                    TweenService:Create(card,TweenInfo.new(0.26,Enum.EasingStyle.Quad,Enum.EasingDirection.In),{Position=hidden}):Play()
+                end
                 task.wait(0.3);if gui.Parent then gui:Destroy() end
             end
         end)
