@@ -348,3 +348,33 @@ td small{font-size:10px}
 .action-buttons button[data-action="kick"]:hover,.action-buttons button[data-action="ban"]:hover{background:#ffeded;border-color:#e8c2c6}
 .action-buttons button[data-action="profile"],.action-buttons button[data-action="note"]{color:#4e6485}
 @media(max-width:700px){.action-type-banner{padding:12px}.action-type-banner small{font-size:9px}}
+
+
+/* ROCON setup + danger-zone alignment */
+#projectDangerZone{
+  width:100%;max-width:none;margin:14px 0 0;padding:0;display:block;
+  overflow:hidden;border:1px solid #eadfe1;border-radius:18px;
+  background:linear-gradient(110deg,#fff 0%,#fffafa 100%);
+  box-shadow:0 7px 24px rgba(25,43,72,.035)
+}
+#projectDangerZone .danger-zone-main{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  width:100%;padding:21px 24px
+}
+#projectDangerZone .danger-copy{min-width:0;flex:1}
+#projectDangerZone .danger-copy .eyebrow{color:#b2767b}
+#projectDangerZone .danger-copy h3{font-size:14px;margin:7px 0 5px}
+#projectDangerZone .danger-copy p{font-size:11px;line-height:1.75;max-width:650px}
+#projectDangerZone .danger-button{flex:0 0 auto;min-width:116px;min-height:40px;border-radius:11px;font-size:11px}
+#deleteProjectModal .modal{width:min(100%,520px);padding:30px}
+#deleteProjectModal .delete-summary{border-radius:12px;padding:14px 16px;line-height:1.6}
+#deleteProjectModal label{display:grid;gap:9px;font-weight:700}
+#deleteProjectModal .modal-actions{display:flex;justify-content:flex-end;align-items:center}
+#deleteProjectModal .modal-actions button{min-height:42px;padding:0 18px;border-radius:11px}
+#deleteProjectModal .danger-button{font-weight:800}
+@media(max-width:700px){
+ #projectDangerZone .danger-zone-main{align-items:stretch;flex-direction:column;padding:19px}
+ #projectDangerZone .danger-button{width:100%}
+ #deleteProjectModal .modal{padding:25px 20px}
+ #deleteProjectModal .modal-actions{display:grid;grid-template-columns:1fr 1fr}
+}
