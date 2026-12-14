@@ -118,6 +118,7 @@ local settingsLoaded = false
 local recentMessages = {}
 local warningCounts = {}
 local lastChatAt = {}
+local duplicateHistory = {}
 local processedCommands = {}
 local function request(action, data)
     data = data or {}
@@ -173,6 +174,18 @@ local function notify(player, message, title, style)
         end
         local compact=settings.notice_compact==true
         local height=compact and 64 or 86
+        local stackIndex=0
+        for _,child in ipairs(playerGui:GetChildren()) do
+            if string.sub(child.Name,1,11)=="ROCONNotice" then stackIndex+=1 end
+        end
+        local offset=stackIndex*(height+10)
+        if position=="bottom-center" then
+            shown=UDim2.new(0.5,0,1,-18-offset);hidden=UDim2.new(0.5,0,1,120+offset)
+        elseif position=="top-right" then
+            shown=UDim2.new(1,-18,0,18+offset);hidden=UDim2.new(1,560,0,18+offset)
+        else
+            shown=UDim2.new(0.5,0,0,18+offset);hidden=UDim2.new(0.5,0,0,-120-offset)
+        end
         local card=Instance.new("Frame")
         card.Name="Card";card.AnchorPoint=anchor;card.Position=hidden
         card.Size=UDim2.new(1,-32,0,height);card.BackgroundColor3=theme[1]
@@ -362,13 +375,17 @@ local function onPlayer(player)
             handleViolation(player,"채팅 길이 제한 초과",settings.chat_action or "warn");return
         end
         if settings.duplicate_message_enabled then
-            local duplicateState=recentMessages[player.UserId] or {items={}}
+            local history=duplicateHistory[player.UserId] or {}
             local duplicateCount=0
-            for _,item in ipairs(duplicateState.items) do
-                if item.text==lower and now-item.time <= (tonumber(settings.spam_window) or 8) then duplicateCount+=1 end
+            local window=tonumber(settings.spam_window) or 8
+            for i=#history,1,-1 do
+                if now-history[i].time>window then table.remove(history,i)
+                elseif history[i].text==lower then duplicateCount+=1 end
             end
-            if duplicateCount >= math.max(2,tonumber(settings.duplicate_count) or 4)-1 then
-                duplicateState.items={};recentMessages[player.UserId]=duplicateState
+            table.insert(history,{text=lower,time=now})
+            duplicateHistory[player.UserId]=history
+            if duplicateCount+1 >= math.max(2,tonumber(settings.duplicate_count) or 4) then
+                duplicateHistory[player.UserId]={}
                 handleViolation(player,"동일 메시지 반복 감지",settings.chat_action or "warn");return
             end
         end
@@ -399,6 +416,7 @@ Players.PlayerRemoving:Connect(function(player)
     recentMessages[player.UserId] = nil
     warningCounts[player.UserId] = nil
     lastChatAt[player.UserId] = nil
+    duplicateHistory[player.UserId] = nil
 end)
 for _, player in ipairs(Players:GetPlayers()) do task.spawn(onPlayer, player) end
 
