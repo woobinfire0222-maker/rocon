@@ -371,7 +371,7 @@ local function onPlayer(player)
         if settings.link_filter_enabled and (string.find(lower,"http://",1,true) or string.find(lower,"https://",1,true) or string.find(lower,"www.",1,true)) then
             handleViolation(player,"외부 링크 채팅 감지",settings.chat_action or "warn");return
         end
-        if settings.max_length_enabled and #message > math.max(50,tonumber(settings.max_message_length) or 180) then
+        if settings.max_length_enabled and (utf8.len(message) or #message) > math.max(50,tonumber(settings.max_message_length) or 180) then
             handleViolation(player,"채팅 길이 제한 초과",settings.chat_action or "warn");return
         end
         if settings.duplicate_message_enabled then
