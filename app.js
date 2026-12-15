@@ -4,7 +4,7 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_iy5gzAfji-A37-jrTc2Blw_0vWMDumm";
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
 let projects=[],selectedProject=null,settings={},consoleData={online_players:[],players:[],events:[],pending_commands:0},issuedKey="";
-const names={overview:"대시보드",players:"플레이어",broadcast:"서버 공지",server:"서버 제어",automation:"자동화 규칙",notifications:"인게임 UI 디자인",activity:"활동 기록",connect:"게임 연결"};
+const names={overview:"대시보드",players:"플레이어",broadcast:"서버 공지",server:"서버 제어",automation:"자동화 규칙",notifications:"인게임 UI 디자인",activity:"활동 기록",connect:"게임 연결","project-settings":"프로젝트 관리"};
 async function api(action,payload={}){const {data,error}=await supabase.functions.invoke("rocon-api",{body:{action,...payload}});if(error){let msg=error.message||"요청에 실패했습니다.";try{const b=await error.context?.json?.();msg=b?.error||msg}catch{}throw new Error(msg)}if(data?.error)throw new Error(data.error);return data}
 function notice(id,msg,kind=""){const el=$(id);if(el){el.textContent=msg;el.className="notice "+kind}}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
