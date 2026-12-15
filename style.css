@@ -706,3 +706,8 @@ select:focus-visible,textarea:focus-visible{
   background:#f4f4f4;
   border-color:#e7e7e7;
 }
+
+
+/* ROCON brand image */
+.brand-mark{object-fit:contain;background:transparent!important;color:inherit!important;box-shadow:none!important;border-radius:9px;padding:0;display:block;flex:0 0 34px;width:34px;height:34px}
+.landing-footer .brand-mark{width:30px;height:30px;flex-basis:30px}
