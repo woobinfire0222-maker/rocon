@@ -615,3 +615,21 @@ body{overflow-x:hidden}
   margin-left:auto !important;
   white-space:nowrap !important;
 }
+
+
+/* Fixed compact width for project delete action */
+#projectDangerZone #openDeleteProject.danger-button{
+  display:inline-flex !important;
+  box-sizing:border-box !important;
+  flex:0 0 88px !important;
+  width:88px !important;
+  min-width:88px !important;
+  max-width:88px !important;
+  height:28px !important;
+  min-height:28px !important;
+  padding:0 8px !important;
+  margin-left:auto !important;
+  align-items:center !important;
+  justify-content:center !important;
+  white-space:nowrap !important;
+}
