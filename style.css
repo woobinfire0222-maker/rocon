@@ -633,3 +633,20 @@ body{overflow-x:hidden}
   justify-content:center !important;
   white-space:nowrap !important;
 }
+
+
+/* Dedicated project management page */
+#projectDangerZone[hidden]{display:none!important}
+.project-management-summary{display:flex;align-items:center;gap:17px;max-width:920px;padding:22px;margin-bottom:16px}
+.project-management-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:14px;background:#edf2ff;color:#315fd0;font-size:22px}
+.project-management-summary h2{font-size:17px;letter-spacing:-.035em;margin:5px 0}
+.project-management-summary p{font-size:11px;color:var(--muted);margin:0}
+#page-project-settings #projectDangerZone{display:block;max-width:920px;margin:0;padding:0}
+#page-project-settings #projectDangerZone .danger-zone-main{align-items:center;gap:20px;padding:22px 24px}
+#page-project-settings #projectDangerZone .danger-copy{flex:1 1 auto}
+#page-project-settings #projectDangerZone .danger-button{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:max-content!important;height:32px!important;min-height:32px!important;padding:0 13px!important;white-space:nowrap}
+@media(max-width:700px){
+ #page-project-settings .project-management-summary{align-items:flex-start;padding:17px}
+ #page-project-settings #projectDangerZone .danger-zone-main{align-items:flex-start;flex-direction:column;padding:18px}
+ #page-project-settings #projectDangerZone .danger-button{align-self:flex-end;width:auto!important;min-width:0!important}
+}
