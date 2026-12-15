@@ -373,8 +373,8 @@ td small{font-size:10px}
 #deleteProjectModal .modal-actions button{min-height:42px;padding:0 18px;border-radius:11px}
 #deleteProjectModal .danger-button{font-weight:800}
 @media(max-width:700px){
- #projectDangerZone .danger-zone-main{align-items:stretch;flex-direction:column;padding:19px}
- #projectDangerZone .danger-button{width:100%}
+ #projectDangerZone .danger-zone-main{align-items:flex-start;flex-direction:column;padding:19px}
+ #projectDangerZone .danger-button{width:max-content;min-width:0;max-width:max-content;align-self:flex-end;flex:0 0 auto}
  #deleteProjectModal .modal{padding:25px 20px}
  #deleteProjectModal .modal-actions{display:grid;grid-template-columns:1fr 1fr}
 }
@@ -597,4 +597,21 @@ body{overflow-x:hidden}
     min-width:0 !important;
     max-width:max-content !important;
   }
+}
+
+
+/* Final override for the project delete action */
+#projectDangerZone #openDeleteProject.danger-button{
+  display:inline-flex !important;
+  box-sizing:border-box !important;
+  flex:0 0 auto !important;
+  width:max-content !important;
+  min-width:0 !important;
+  max-width:max-content !important;
+  inline-size:max-content !important;
+  min-height:28px !important;
+  height:28px !important;
+  padding:0 10px !important;
+  margin-left:auto !important;
+  white-space:nowrap !important;
 }
