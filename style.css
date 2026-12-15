@@ -438,3 +438,111 @@ td small{font-size:10px}
 @media(max-width:700px){
   #projectDangerZone .danger-button{width:auto;min-width:94px;align-self:flex-end}
 }
+
+
+/* Responsive layout, mobile navigation and interaction polish */
+html{scroll-padding-top:84px}
+body{overflow-x:hidden}
+.app-shell,.main-area,.workspace,.page{min-width:0}
+.sidebar{
+  height:100dvh;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#d8e0ec transparent
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#d8e0ec;border-radius:8px}
+.nav-item{min-height:44px;display:flex;align-items:center;gap:2px}
+.nav-item:active{transform:scale(.99)}
+.menu-toggle{
+  width:38px;height:38px;display:none;align-items:center;justify-content:center;
+  border-radius:11px;background:#f4f6fa;color:#40516a;font-size:17px
+}
+.menu-toggle:hover{background:#eaf0fb;color:#315fd0}
+.topbar{gap:16px}
+.top-left,.topbar-right{min-width:0}
+.project-switch{min-width:0}
+.project-switch select{min-width:0;max-width:190px}
+.topbar-right .button-primary{white-space:nowrap}
+.panel,.stat-card,.welcome-card,.landing-feature,.landing-steps article{min-width:0}
+.field-block input,.field-block select,.field-block textarea,
+.project-form input,.project-switch select,.modal input,.modal select,.modal textarea{
+  max-width:100%;min-width:0
+}
+.field-block textarea{min-height:92px}
+.toggle input:focus-visible+span{outline:3px solid #315fd044;outline-offset:3px}
+.toolbar,.panel-heading,.section-intro,.announcement-meta{min-width:0}
+.table-scroll{overscroll-behavior-x:contain}
+.modal-backdrop{
+  max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;
+  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
+          max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))
+}
+.modal{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:900px){
+  .landing-hero{
+    grid-template-columns:minmax(0,1fr);min-height:0;
+    padding:58px 30px 68px;gap:24px
+  }
+  .landing-hero-copy{width:100%;max-width:720px;margin:0 auto}
+  .landing-visual{width:min(100%,680px);margin:0 auto;padding:22px 28px 42px}
+  .visual-glow{width:360px;height:360px}
+}
+@media(max-width:700px){
+  body:has(.sidebar.open)::after{
+    content:"";position:fixed;inset:0;z-index:25;
+    background:rgba(16,29,49,.34);backdrop-filter:blur(2px)
+  }
+  .sidebar{width:min(290px,86vw);padding:22px 16px max(16px,env(safe-area-inset-bottom));z-index:30}
+  .menu-toggle{display:inline-flex;flex:none}
+  .topbar{gap:8px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  .top-left,.topbar-right{gap:8px}
+  .breadcrumbs{gap:7px;white-space:nowrap;min-width:0}
+  .breadcrumbs b{overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .project-switch select{width:clamp(98px,29vw,142px);font-size:10px;padding:9px 8px}
+  .topbar-right .button-primary{padding:9px 10px;font-size:10px}
+  .workspace{width:100%;padding-bottom:max(48px,env(safe-area-inset-bottom))}
+  .page-heading{gap:12px}
+  .live-pill,.selected-project-label{max-width:100%;white-space:normal}
+  .panel{min-width:0}
+  .section-intro{align-items:flex-start}
+  .section-intro>div{min-width:0}
+  .toggle{padding:5px 0}
+  .field-block input,.field-block select,.field-block textarea,
+  .project-form input,.modal input,.modal select,.modal textarea{
+    min-height:44px;font-size:16px
+  }
+  .field-block textarea,.modal textarea{min-height:110px}
+  .modal{width:min(100%,520px);max-height:calc(100dvh - 28px);padding:25px 20px}
+  .modal-actions{flex-wrap:wrap}
+  .modal-actions button{min-height:42px}
+  .landing-hero{padding-top:48px}
+  .landing-visual{padding-left:16px;padding-right:16px}
+  .visual-float{max-width:calc(100% - 4px);padding:10px 12px}
+  .landing-footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){
+  .topbar{padding-left:10px;padding-right:10px}
+  .top-left,.topbar-right{gap:6px}
+  .breadcrumbs span,.breadcrumbs i{display:none}
+  .breadcrumbs b{max-width:92px;font-size:9px}
+  .project-switch select{width:92px;font-size:9px;padding:9px 6px}
+  .topbar-right .button-primary{padding:9px 8px;font-size:9px}
+  .workspace{padding-left:12px;padding-right:12px}
+  .panel{padding:15px}
+  .stat-grid{gap:8px}
+  .stat-card{padding:13px}
+  .stat-card b{font-size:23px}
+  .landing-header{padding-left:14px;padding-right:14px}
+  .landing-brand{font-size:19px}
+  .landing-login{padding:9px 10px;font-size:9px}
+  .landing-hero{padding-left:17px;padding-right:17px}
+  .landing-hero h1{font-size:clamp(43px,12vw,51px)}
+  .landing-actions .discord-btn{min-width:0}
+  .visual-content{padding:15px}
+  .visual-float b{font-size:9px}
+  .visual-float small{font-size:7px}
+  .landing-feature-grid,.landing-steps{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
