@@ -650,3 +650,59 @@ body{overflow-x:hidden}
  #page-project-settings #projectDangerZone .danger-zone-main{align-items:flex-start;flex-direction:column;padding:18px}
  #page-project-settings #projectDangerZone .danger-button{align-self:flex-end;width:auto!important;min-width:0!important}
 }
+
+
+/* ROCON brand identity: black as the primary brand color */
+:root{
+  --blue:#111111;
+  --blue2:#f1f1f1;
+}
+.brand-mark{
+  background:#111!important;
+  color:#fff!important;
+  box-shadow:0 5px 14px rgba(0,0,0,.16)!important;
+}
+.button-primary{
+  background:#111!important;
+  color:#fff!important;
+  box-shadow:0 5px 14px rgba(0,0,0,.13)!important;
+}
+.button-primary:hover:not(:disabled){
+  background:#292929!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.18)!important;
+}
+.nav-item.active{
+  background:#f0f0f0!important;
+  color:#111!important;
+  box-shadow:inset 3px 0 0 #111!important;
+}
+.nav-item.active span,.text-button,.text-button:hover{
+  color:#111!important;
+}
+.user-avatar,.top-avatar{
+  background:#ededed!important;
+  color:#111!important;
+}
+.project-management-icon{
+  background:#ededed!important;
+  color:#111!important;
+}
+.search-wrap:focus-within,
+.field-block input:focus,.field-block select:focus,
+.field-block textarea:focus,.project-form input:focus,
+.wide-select:focus,.modal input:focus,.modal select:focus,
+.modal textarea:focus,.project-switch select:focus{
+  border-color:#888!important;
+  box-shadow:0 0 0 3px rgba(0,0,0,.07)!important;
+}
+button:focus-visible,a:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible{
+  outline-color:rgba(0,0,0,.28)!important;
+}
+.toggle input:checked+span{background:#111!important}
+.toggle input:focus-visible+span{outline-color:rgba(0,0,0,.25)!important}
+.live-pill,.selected-project-label{
+  color:#444;
+  background:#f4f4f4;
+  border-color:#e7e7e7;
+}
