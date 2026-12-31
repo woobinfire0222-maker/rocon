@@ -711,3 +711,7 @@ select:focus-visible,textarea:focus-visible{
 /* ROCON brand image */
 .brand-mark{object-fit:contain;background:transparent!important;color:inherit!important;box-shadow:none!important;border-radius:9px;padding:0;display:block;flex:0 0 34px;width:34px;height:34px}
 .landing-footer .brand-mark{width:30px;height:30px;flex-basis:30px}
+
+
+/* Compact identity and logout controls */
+.sidebar-user{min-width:0}.sidebar-user>div{min-width:0}.logout-button{max-width:100%;min-width:0;padding:7px 9px;font-size:9px;white-space:nowrap}.logout-button span{overflow:hidden;text-overflow:ellipsis}.sidebar-user small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:700px){.sidebar-user{padding:10px 4px}.logout-button{font-size:9px;padding:7px 8px}}
