@@ -715,3 +715,7 @@ select:focus-visible,textarea:focus-visible{
 
 /* Compact identity and logout controls */
 .sidebar-user{min-width:0}.sidebar-user>div{min-width:0}.logout-button{max-width:100%;min-width:0;padding:7px 9px;font-size:9px;white-space:nowrap}.logout-button span{overflow:hidden;text-overflow:ellipsis}.sidebar-user small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:700px){.sidebar-user{padding:10px 4px}.logout-button{font-size:9px;padding:7px 8px}}
+
+
+/* Unified login chooser: compact, responsive text */
+.ulc-dialog{box-sizing:border-box;width:min(100% - 28px,390px);padding:25px 22px;border-radius:20px}.ulc-dialog h2{font-size:clamp(20px,5vw,24px);line-height:1.2;letter-spacing:-.04em}.ulc-dialog>p{font-size:12px;line-height:1.5;margin:7px 0 18px}.ulc-option{width:100%;min-width:0;gap:10px;padding:12px}.ulc-option>span:nth-child(2){min-width:0;flex:1}.ulc-option b,.ulc-option small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ulc-option b{font-size:13px}.ulc-option small{font-size:10px;margin-top:3px}@media(max-width:420px){.ulc-dialog{padding:22px 17px}.ulc-option{padding:11px 9px}.ulc-option b{font-size:12px}.ulc-option small{font-size:9px}}
