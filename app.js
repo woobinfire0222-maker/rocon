@@ -11,7 +11,7 @@ const names={overview:"대시보드",players:"플레이어",broadcast:"서버 �
 async function api(action,payload={}){const {data,error}=await activeSupabase.functions.invoke("rocon-api",{body:{action,...payload}});if(error){let msg=error.message||"요청에 실패했습니다.";try{const b=await error.context?.json?.();msg=b?.error||msg}catch{}throw new Error(msg)}if(data?.error)throw new Error(data.error);return data}
 function notice(id,msg,kind=""){const el=$(id);if(el){el.textContent=msg;el.className="notice "+kind}}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function userName(u){const m=u?.user_metadata||{};return m.global_name||m.full_name||m.name||m.user_name||"Discord 사용자"}
+function userName(u){const m=u?.user_metadata||{};return m.display_name||m.nickname||m.global_name||m.full_name||m.name||m.user_name||u?.email?.split("@")[0]||"사용자"}
 function setUser(u){$("authScreen").hidden=!!u;$("appShell").hidden=!u;if(u){const n=userName(u),i=n.trim()[0]?.toUpperCase()||"U";$("userName").textContent=n;$("userAvatar").textContent=i;$("topAvatar").textContent=i}else{$("userName").textContent="Discord 사용자";$("userAvatar").textContent="U";$("topAvatar").textContent="U"}}
 function nav(page){if(!names[page])page="overview";document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.page===page));$("pageBreadcrumb").textContent=names[page];$("sidebar").classList.remove("open");history.replaceState(null,"","#"+page);window.scrollTo({top:0,behavior:"smooth"})}
 // Unified login method chooser: TEND GROUP account and Discord remain independent.
